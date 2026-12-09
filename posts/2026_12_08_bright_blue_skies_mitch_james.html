@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bright Blue Skies · 굿모닝팝송</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root{
+  --ink:#2A1B26; --ink-soft:#584653; --muted:#8A7480;
+  --ground:#FDF9F7; --surface:#FFFFFF; --rule:#EBDDE3;
+  --accent:#B0325C; --accent-soft:#F6E6EC; --amber:#C8862A; --amber-soft:#FBF0DC;
+  --mono:'IBM Plex Mono','SFMono-Regular',Menlo,'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',monospace;
+  --sans:'IBM Plex Sans KR','Apple SD Gothic Neo',-apple-system,BlinkMacSystemFont,sans-serif;
+  --serif:'Gowun Batang','Apple SD Gothic Neo',Georgia,serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ink:#F3E8EC; --ink-soft:#CDB8C2; --muted:#9C8794;
+    --ground:#1A1218; --surface:#241A21; --rule:#3B2C35;
+    --accent:#F08AAC; --accent-soft:#3A2129; --amber:#E8B45F; --amber-soft:#33261A;
+  }
+}
+:root[data-theme="dark"]{
+  --ink:#F3E8EC; --ink-soft:#CDB8C2; --muted:#9C8794;
+  --ground:#1A1218; --surface:#241A21; --rule:#3B2C35;
+  --accent:#F08AAC; --accent-soft:#3A2129; --amber:#E8B45F; --amber-soft:#33261A;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);
+  font-family:var(--sans);font-size:16.5px;line-height:1.78;
+  -webkit-font-smoothing:antialiased}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;
+  padding:10px 20px;background:var(--ground);border-bottom:1px solid var(--rule)}
+.bar .who{font-family:var(--mono);font-size:11px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--muted);margin-right:auto}
+button{font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer;
+  padding:7px 15px;border-radius:999px;border:1px solid var(--accent);
+  background:var(--accent);color:var(--surface);transition:opacity .15s}
+button:hover{opacity:.85}
+button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+button.ghost{background:transparent;color:var(--accent)}
+.wrap{max-width:660px;margin:0 auto;padding:0 20px 72px}
+.hero{padding:44px 0 30px;border-bottom:2px solid var(--ink)}
+.eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+.hero h1{font-family:var(--serif);font-weight:700;font-size:clamp(34px,7vw,52px);
+  line-height:1.12;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.hero .artist{font-family:var(--sans);font-size:15px;color:var(--muted);margin:10px 0 0}
+.hero .deck{font-size:15px;color:var(--ink-soft);margin:20px 0 0;
+  padding-left:14px;border-left:2px solid var(--accent-soft)}
+.sec{padding:34px 0;border-bottom:1px solid var(--rule)}
+.sec h2{font-family:var(--sans);font-weight:600;font-size:15px;letter-spacing:.02em;
+  color:var(--ink);margin:0 0 18px}
+.sec-expr h2{color:var(--accent);font-family:var(--mono);font-size:12.5px;
+  letter-spacing:.16em;text-transform:uppercase}
+.phrase{font-family:var(--mono);font-weight:600;font-size:clamp(23px,4.6vw,30px);
+  color:var(--ink);margin:0;line-height:1.25;letter-spacing:-.01em}
+.phrase-ko{font-size:15px;color:var(--muted);margin:6px 0 24px}
+.blk{margin:0 0 20px}
+.blk:last-child{margin-bottom:0}
+.blk p{margin:0}
+p.en{font-family:var(--mono);font-size:15px;font-weight:500;color:var(--ink);
+  line-height:1.6;margin-top:2px}
+p.lyric{font-family:var(--mono);font-size:16px;font-weight:700;color:#1E8E3E;
+  background:#E8F5EC;border-radius:8px;padding:8px 12px;margin:2px 0 4px}
+@media (prefers-color-scheme:dark){p.lyric{color:#7DDB95;background:#183323}}
+p.gloss{color:var(--ink-soft);font-size:15.5px}
+p.point{background:var(--accent-soft);color:var(--ink);border-radius:8px;
+  padding:11px 14px;font-size:15px;margin-top:6px}
+p.tip{border-left:3px solid var(--amber);background:var(--amber-soft);
+  border-radius:0 8px 8px 0;padding:11px 15px;font-size:15px;margin-top:6px}
+p.tip + p{padding-left:15px;font-size:15px}
+p.bullet{font-family:var(--mono);font-size:14px;color:var(--ink-soft)}
+p.numbered{font-family:var(--mono);font-weight:600;font-size:16px;color:var(--accent);
+  margin-top:10px}
+p.numbered + p.gloss{padding-left:22px;font-size:15px}
+.sec-pick .blk p.en{font-family:var(--mono);font-size:26px;font-weight:600;
+  color:var(--accent);line-height:1.3}
+.sec-turn{background:var(--surface);border:1px solid var(--rule);border-radius:14px;
+  padding:26px 24px;margin:34px 0}
+.sec-turn h2{margin-bottom:14px}
+.sec-aside h2{color:var(--amber)}
+.sec-aside{background:var(--amber-soft);border:1px solid var(--rule);
+  border-radius:14px;padding:24px 22px;margin:8px 0}
+.sec-intro{padding-top:30px}
+.sec-intro .blk p{font-size:16.5px;color:var(--ink)}
+p.url a{font-family:var(--mono);font-size:13.5px;color:var(--accent);
+  word-break:break-all}
+.sec-end{border-bottom:none}
+.wrap .sec,.wrap .tags{text-align:center}
+.wrap .sec p.tip,.wrap .sec p.point{text-align:center;border-left:none;border-radius:8px}
+.sec-end .blk p{color:var(--ink-soft)}
+.tags{font-family:var(--mono);font-size:12.5px;color:var(--muted);
+  line-height:2;padding-top:26px;word-spacing:.3em}
+.copytitle{margin:38px 0 0;padding:18px 20px;background:var(--surface);
+  border:1px dashed var(--rule);border-radius:12px}
+.copytitle .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--muted);display:block;margin-bottom:7px}
+.copytitle .val{font-size:15px;font-weight:600;color:var(--ink);line-height:1.5}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);
+  background:var(--ink);color:var(--ground);font-size:13.5px;font-weight:500;
+  padding:10px 20px;border-radius:999px;opacity:0;pointer-events:none;
+  transition:opacity .2s}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <span class="who">Good Morning Pops · 원고</span>
+  <button class="ghost" onclick="copyTitle()">제목 복사</button>
+  <button onclick="copyAll()">본문 복사</button>
+</div>
+
+<div class="wrap">
+  <header class="hero">
+    <p class="eyebrow">오늘의 팝송 영어</p>
+    <h1>Bright Blue Skies</h1>
+    <p class="artist">Mitch James</p>
+    <p class="deck">네이버 블로그에 올릴 원고 그대로입니다. 위의 <b>본문 복사</b>를 누르면 네이버 형식(가운데 정렬·줄간격)과 가사 초록색까지 그대로 복사됩니다.</p>
+    <p class="deck"><a href="../../2026-12-08_Bright%20Blue%20Skies_Mitch%20James_GMP%20%EC%88%98%EC%97%85%EC%B9%B4%EB%93%9C.html">수업 카드 열기</a> · <a href="../../2026_12_08_bright_blue_skies_quest.html">GMP Quest 열기</a></p>
+  </header>
+
+  <section class="sec sec-intro"><div class="blk"><p>오늘의 곡은 미치 제임스의 〈Bright Blue Skies〉입니다.</p><p>관계를 되돌리려 애쓰던 화자는 그 일이 지나고 나서야</p><p>혼자서도 괜찮을 거라고 느껴요.</p><p>밝고 푸른 하늘에는 그 홀가분함이 담겨 있습니다.</p></div><div class="blk"><p>🎥 오늘 노래 먼저 듣기</p><p class="url"><a href="https://www.youtube.com/watch?v=JxG5REq6jdo" target="_blank" rel="noopener">https://www.youtube.com/watch?v=JxG5REq6jdo</a></p></div><div class="blk"><p>KBS 방송 다시 듣기</p><p class="url"><a href="https://www.youtube.com/watch?v=lmefYmC5M0c" target="_blank" rel="noopener">https://www.youtube.com/watch?v=lmefYmC5M0c</a></p></div><div class="blk"><p>미션 해설은 01:14, 03:24, 05:17부터,</p><p>세 문장 복습은 07:11부터입니다.</p></div><div class="blk"><p>코플레이트 고양센터 업무 예문은</p><p>학습을 위해 가정한 상황입니다.</p></div><div class="blk"><p>오늘의 목표도 늘 똑같습니다.</p><p>세 표현을 보고, 하나라도 내 문장으로 만들기.</p><p>그럼 오늘의 GMP 영어 시작합니다.</p></div></section>
+
+  <section class="sec sec-expr"><h2>📌 오늘의 영어 ①</h2><p class="phrase">take a while / figure it out</p><p class="phrase-ko">시간이 좀 걸리다 / 이해하거나 알아내다</p><div class="blk"><p>오늘 문장에서는:</p><p class="lyric">It took a little while before I figured it out.</p><p class="gloss">→ 그걸 깨닫는 데 시간이 조금 걸렸어요.</p></div><div class="blk"><p>before 뒤에 무엇을 깨달았는지 말할 수 있어요.</p><p>It took me a while to …로 시작해도 자연스럽습니다.</p></div><div class="blk"><p class="en">It took me a while to figure it out.</p><p class="gloss">→ 그걸 알아내는 데 시간이 좀 걸렸어요.</p></div><div class="blk"><p class="en">We figured out why the labels were missing.</p><p class="gloss">→ 라벨이 왜 빠졌는지 알아냈어요.</p></div><div class="blk"><p class="tip">💡 대명사 it은 figure와 out 사이에 놓아요.</p><p>문제의 원인을 찾아냈다면 “I figured it out.”이라고 말해 보세요.</p></div></section><section class="sec sec-expr"><h2>📌 오늘의 영어 ②</h2><p class="phrase">be fine on my own / manage on my own</p><p class="phrase-ko">혼자서도 괜찮다 / 혼자서도 해내다</p><div class="blk"><p>오늘 문장에서는:</p><p class="lyric">I&#x27;ll be fine here on my own.</p><p class="gloss">→ 여기서 혼자서도 괜찮을 거예요.</p></div><div class="blk"><p>on my own은 ‘혼자서’ 또는 ‘스스로’라는 뜻이에요.</p><p>manage를 쓰면 혼자서도 일을 해낼 수 있다는 말이 됩니다.</p></div><div class="blk"><p class="en">I can handle this order on my own.</p><p class="gloss">→ 이 주문은 저 혼자 처리할 수 있어요.</p></div><div class="blk"><p class="en">I can manage on my own for now.</p><p class="gloss">→ 당분간은 저 혼자서도 할 수 있어요.</p></div><div class="blk"><p class="tip">💡 주어가 she라면 on her own, we라면 on our own으로 바꿔요.</p><p>동료가 도와줄지 묻는다면 맡을 수 있는 일을 구체적으로 말해 보세요.</p></div></section><section class="sec sec-expr"><h2>📌 오늘의 영어 ③</h2><p class="phrase">be on my mind / weigh on my mind</p><p class="phrase-ko">계속 생각나다 / 마음을 무겁게 하다</p><div class="blk"><p>오늘 문장에서는:</p><p class="lyric">I got a little something on my mind.</p><p class="gloss">→ 마음에 좀 걸리는 게 있어요.</p></div><div class="blk"><p>방송에서 연습한 문장은 on my mind예요.</p><p class="en">노래에서는 weighing on my mind로</p><p>마음에 걸리는 일의 무게를 더합니다.</p></div><div class="blk"><p class="en">The new pickup time has been on my mind.</p><p class="gloss">→ 새 수거 시간이 계속 마음에 걸려요.</p></div><div class="blk"><p class="en">The missing labels are weighing on my mind.</p><p class="gloss">→ 빠진 라벨이 계속 마음에 걸려요.</p></div><div class="blk"><p class="tip">💡 on my mind는 계속 생각나는 사람에게도 쓸 수 있어요.</p><p>걱정스러운 일이 계속 신경 쓰일 때는 weigh on my mind가 어울립니다.</p></div><div class="blk"><p>30초 복습</p><p class="numbered">① figure it out · 알아내다</p><p class="numbered">② on my own · 혼자서, 스스로</p><p class="numbered">③ on my mind · 계속 생각나는</p></div><div class="blk"><p>한 문장으로 연결하면 이렇습니다.</p><p class="en">The pickup time was on my mind, so I figured it out on my own.</p><p class="gloss">→ 수거 시간이 마음에 걸려서 스스로 알아냈어요.</p></div><div class="blk"><p>발음도 한 줄만</p><p class="bullet">· took a while → took의 /k/를 짧은 a에 이어요.</p><p class="bullet">· on my own → own의 /oʊ/로 길게 시작하고 /n/으로 닫아요.</p><p class="bullet">· on my mind → mind의 /aɪ/에 힘을 주고 끝 /nd/를 살려요.</p></div></section><section class="sec sec-pick"><h2>⭐ 오늘 딱 한 표현</h2><div class="blk"><p class="en">It took me a while to figure it out.</p></div><div class="blk"><p>처음에는 이해가 안 됐지만 나중에 파악했다는 말이에요.</p><p class="en">figure it out을 learn the process로 바꾸면</p><p>절차를 익히는 데 시간이 걸렸다는 뜻이 됩니다.</p></div><div class="blk"><p class="en">YOUR TURN</p><p>아래 문장을 완성해 보세요.</p></div><div class="blk"><p class="en">It took me a while to ________.</p></div><div class="blk"><p>예를 들면,</p><p class="en">It took me a while to find the missing labels.</p><p class="gloss">→ 빠진 라벨을 찾는 데 시간이 좀 걸렸어요.</p></div><div class="blk"><p>댓글에 여러분의 문장 하나 남겨 주세요.</p></div></section><section class="sec sec-link"><h2>🔗 지난 수업 카드 전체 보기</h2><div class="blk"><p class="url"><a href="https://can314eugene.github.io/GMP/" target="_blank" rel="noopener">https://can314eugene.github.io/GMP/</a></p></div><div class="blk"><p class="en">내일 아침에도 Good Morning Pops와 함께</p><p>하루 세 표현,</p><p>그중 하나를 골라 내 상황에 맞게 말해 봅니다.</p><p>매일 아침 5분, 영어 한 문장을 쌓아갑니다.</p></div><div class="blk"><p>이 글은 굿모닝 팝스 학습 메모를 바탕으로</p><p>AI의 도움을 받아 정리했습니다.</p></div></section>
+
+  <p class="tags">#굿모닝팝스 #GMP #팝송영어 #팝송으로쉽게영어공부 #일상영어 #실무영어 #BrightBlueSkies #MitchJames</p>
+
+  <div class="copytitle">
+    <span class="lbl">블로그 제목</span>
+    <span class="val" id="post-title">[굿모닝팝스 26년 12월 8일] Bright Blue Skies — Mitch James | figure it out</span>
+  </div>
+</div>
+
+<div class="toast" id="toast">복사했습니다</div>
+<pre id="raw" hidden>제목: [굿모닝팝스 26년 12월 8일] Bright Blue Skies — Mitch James | figure it out
+
+🎧 Good Morning Pops
+Bright Blue Skies — Mitch James
+
+오늘의 곡은 미치 제임스의 〈Bright Blue Skies〉입니다.
+관계를 되돌리려 애쓰던 화자는 그 일이 지나고 나서야
+혼자서도 괜찮을 거라고 느껴요.
+밝고 푸른 하늘에는 그 홀가분함이 담겨 있습니다.
+
+🎥 오늘 노래 먼저 듣기
+https://www.youtube.com/watch?v=JxG5REq6jdo
+
+KBS 방송 다시 듣기
+https://www.youtube.com/watch?v=lmefYmC5M0c
+
+미션 해설은 01:14, 03:24, 05:17부터,
+세 문장 복습은 07:11부터입니다.
+
+코플레이트 고양센터 업무 예문은
+학습을 위해 가정한 상황입니다.
+
+오늘의 목표도 늘 똑같습니다.
+세 표현을 보고, 하나라도 내 문장으로 만들기.
+그럼 오늘의 GMP 영어 시작합니다.
+
+📌 오늘의 영어 ①
+take a while / figure it out
+시간이 좀 걸리다 / 이해하거나 알아내다
+
+오늘 문장에서는:
+It took a little while before I figured it out.
+→ 그걸 깨닫는 데 시간이 조금 걸렸어요.
+
+before 뒤에 무엇을 깨달았는지 말할 수 있어요.
+It took me a while to …로 시작해도 자연스럽습니다.
+
+It took me a while to figure it out.
+→ 그걸 알아내는 데 시간이 좀 걸렸어요.
+
+We figured out why the labels were missing.
+→ 라벨이 왜 빠졌는지 알아냈어요.
+
+💡 대명사 it은 figure와 out 사이에 놓아요.
+문제의 원인을 찾아냈다면 “I figured it out.”이라고 말해 보세요.
+
+📌 오늘의 영어 ②
+be fine on my own / manage on my own
+혼자서도 괜찮다 / 혼자서도 해내다
+
+오늘 문장에서는:
+I&#x27;ll be fine here on my own.
+→ 여기서 혼자서도 괜찮을 거예요.
+
+on my own은 ‘혼자서’ 또는 ‘스스로’라는 뜻이에요.
+manage를 쓰면 혼자서도 일을 해낼 수 있다는 말이 됩니다.
+
+I can handle this order on my own.
+→ 이 주문은 저 혼자 처리할 수 있어요.
+
+I can manage on my own for now.
+→ 당분간은 저 혼자서도 할 수 있어요.
+
+💡 주어가 she라면 on her own, we라면 on our own으로 바꿔요.
+동료가 도와줄지 묻는다면 맡을 수 있는 일을 구체적으로 말해 보세요.
+
+📌 오늘의 영어 ③
+be on my mind / weigh on my mind
+계속 생각나다 / 마음을 무겁게 하다
+
+오늘 문장에서는:
+I got a little something on my mind.
+→ 마음에 좀 걸리는 게 있어요.
+
+방송에서 연습한 문장은 on my mind예요.
+노래에서는 weighing on my mind로
+마음에 걸리는 일의 무게를 더합니다.
+
+The new pickup time has been on my mind.
+→ 새 수거 시간이 계속 마음에 걸려요.
+
+The missing labels are weighing on my mind.
+→ 빠진 라벨이 계속 마음에 걸려요.
+
+💡 on my mind는 계속 생각나는 사람에게도 쓸 수 있어요.
+걱정스러운 일이 계속 신경 쓰일 때는 weigh on my mind가 어울립니다.
+
+30초 복습
+① figure it out · 알아내다
+② on my own · 혼자서, 스스로
+③ on my mind · 계속 생각나는
+
+한 문장으로 연결하면 이렇습니다.
+The pickup time was on my mind, so I figured it out on my own.
+→ 수거 시간이 마음에 걸려서 스스로 알아냈어요.
+
+발음도 한 줄만
+· took a while → took의 /k/를 짧은 a에 이어요.
+· on my own → own의 /oʊ/로 길게 시작하고 /n/으로 닫아요.
+· on my mind → mind의 /aɪ/에 힘을 주고 끝 /nd/를 살려요.
+
+⭐ 오늘 딱 한 표현
+It took me a while to figure it out.
+
+처음에는 이해가 안 됐지만 나중에 파악했다는 말이에요.
+figure it out을 learn the process로 바꾸면
+절차를 익히는 데 시간이 걸렸다는 뜻이 됩니다.
+
+YOUR TURN
+아래 문장을 완성해 보세요.
+
+It took me a while to ________.
+
+예를 들면,
+It took me a while to find the missing labels.
+→ 빠진 라벨을 찾는 데 시간이 좀 걸렸어요.
+
+댓글에 여러분의 문장 하나 남겨 주세요.
+
+🔗 지난 수업 카드 전체 보기
+https://can314eugene.github.io/GMP/
+
+내일 아침에도 Good Morning Pops와 함께
+하루 세 표현,
+그중 하나를 골라 내 상황에 맞게 말해 봅니다.
+매일 아침 5분, 영어 한 문장을 쌓아갑니다.
+
+이 글은 굿모닝 팝스 학습 메모를 바탕으로
+AI의 도움을 받아 정리했습니다.
+
+#굿모닝팝스 #GMP #팝송영어 #팝송으로쉽게영어공부 #일상영어 #실무영어 #BrightBlueSkies #MitchJames
+</pre>
+<script type="application/json" id="lyrics">["I got a little something on my mind.", "I'll be fine here on my own.", "It took a little while before I figured it out."]</script>
+
+<script>
+function toast(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('on');
+  clearTimeout(t._t); t._t=setTimeout(function(){t.classList.remove('on');},1600);
+}
+function put(text,msg){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){toast(msg);},function(){fallback(text,msg);});
+  } else { fallback(text,msg); }
+}
+function fallback(text,msg){
+  var ta=document.createElement('textarea');
+  ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); toast(msg); }
+  catch(e){ toast('복사에 실패했어요. 길게 눌러 직접 선택해 주세요'); }
+  document.body.removeChild(ta);
+}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function richHtml(body){
+  // 네이버 에디터용: 가운데 정렬, 넉넉한 줄간격, 빈 줄은 빈 문단, 가사 세 문장은 초록색 굵게
+  var lyrics=[];
+  try{ lyrics=JSON.parse(document.getElementById('lyrics').textContent||'[]'); }catch(e){}
+  var P='<p style="text-align:center;line-height:2;margin:0">';
+  var prev='';
+  return body.split('\n').map(function(l){
+    var t=l.trim(), after=(prev==='오늘 문장에서는:'); prev=t;
+    if(!t) return P+'&nbsp;</p>';
+    if(after && lyrics.indexOf(t)>=0)
+      return P+'<span style="color:#1E8E3E;font-weight:bold;font-size:17px">'+esc(t)+'</span></p>';
+    if(/^https?:\/\/\S+\.(png|jpe?g|gif|webp)$/i.test(t)) return P+'<img src="'+esc(t)+'" alt="이번 주 선곡표" style="max-width:100%"></p>';
+    if(/^https?:\/\/\S+$/.test(t)) return P+'<a href="'+esc(t)+'">'+esc(t)+'</a></p>';
+    if(/^(📌|⭐|🔗|🎥|🎧)/.test(t) || /^(30초 복습|발음도 한 줄만|YOUR TURN)$/.test(t))
+      return P+'<b>'+esc(t)+'</b></p>';
+    return P+esc(t)+'</p>';
+  }).join('');
+}
+function copyAll(){
+  var raw=document.getElementById('raw').textContent;
+  var body=raw.replace(/^제목:.*\n+/,'');
+  if(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write){
+    var item=new ClipboardItem({
+      'text/html':new Blob([richHtml(body)],{type:'text/html'}),
+      'text/plain':new Blob([body],{type:'text/plain'})
+    });
+    navigator.clipboard.write([item]).then(function(){toast('본문을 복사했습니다 (가사 초록색 포함)');},
+      function(){put(body,'본문을 복사했습니다');});
+  } else { put(body,'본문을 복사했습니다'); }
+}
+function copyTitle(){
+  put(document.getElementById('post-title').textContent.trim(),'제목을 복사했습니다');
+}
+</script>
+</body>
+</html>
