@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>I Like It · 굿모닝팝송</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root{
+  --ink:#2A1B26; --ink-soft:#584653; --muted:#8A7480;
+  --ground:#FDF9F7; --surface:#FFFFFF; --rule:#EBDDE3;
+  --accent:#B0325C; --accent-soft:#F6E6EC; --amber:#C8862A; --amber-soft:#FBF0DC;
+  --mono:'IBM Plex Mono','SFMono-Regular',Menlo,'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',monospace;
+  --sans:'IBM Plex Sans KR','Apple SD Gothic Neo',-apple-system,BlinkMacSystemFont,sans-serif;
+  --serif:'Gowun Batang','Apple SD Gothic Neo',Georgia,serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ink:#F3E8EC; --ink-soft:#CDB8C2; --muted:#9C8794;
+    --ground:#1A1218; --surface:#241A21; --rule:#3B2C35;
+    --accent:#F08AAC; --accent-soft:#3A2129; --amber:#E8B45F; --amber-soft:#33261A;
+  }
+}
+:root[data-theme="dark"]{
+  --ink:#F3E8EC; --ink-soft:#CDB8C2; --muted:#9C8794;
+  --ground:#1A1218; --surface:#241A21; --rule:#3B2C35;
+  --accent:#F08AAC; --accent-soft:#3A2129; --amber:#E8B45F; --amber-soft:#33261A;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);
+  font-family:var(--sans);font-size:16.5px;line-height:1.78;
+  -webkit-font-smoothing:antialiased}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;
+  padding:10px 20px;background:var(--ground);border-bottom:1px solid var(--rule)}
+.bar .who{font-family:var(--mono);font-size:11px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--muted);margin-right:auto}
+button{font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer;
+  padding:7px 15px;border-radius:999px;border:1px solid var(--accent);
+  background:var(--accent);color:var(--surface);transition:opacity .15s}
+button:hover{opacity:.85}
+button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+button.ghost{background:transparent;color:var(--accent)}
+.wrap{max-width:660px;margin:0 auto;padding:0 20px 72px}
+.hero{padding:44px 0 30px;border-bottom:2px solid var(--ink)}
+.eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+.hero h1{font-family:var(--serif);font-weight:700;font-size:clamp(34px,7vw,52px);
+  line-height:1.12;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.hero .artist{font-family:var(--sans);font-size:15px;color:var(--muted);margin:10px 0 0}
+.hero .deck{font-size:15px;color:var(--ink-soft);margin:20px 0 0;
+  padding-left:14px;border-left:2px solid var(--accent-soft)}
+.sec{padding:34px 0;border-bottom:1px solid var(--rule)}
+.sec h2{font-family:var(--sans);font-weight:600;font-size:15px;letter-spacing:.02em;
+  color:var(--ink);margin:0 0 18px}
+.sec-expr h2{color:var(--accent);font-family:var(--mono);font-size:12.5px;
+  letter-spacing:.16em;text-transform:uppercase}
+.phrase{font-family:var(--mono);font-weight:600;font-size:clamp(23px,4.6vw,30px);
+  color:var(--ink);margin:0;line-height:1.25;letter-spacing:-.01em}
+.phrase-ko{font-size:15px;color:var(--muted);margin:6px 0 24px}
+.blk{margin:0 0 20px}
+.blk:last-child{margin-bottom:0}
+.blk p{margin:0}
+p.en{font-family:var(--mono);font-size:15px;font-weight:500;color:var(--ink);
+  line-height:1.6;margin-top:2px}
+p.lyric{font-family:var(--mono);font-size:16px;font-weight:700;color:#1E8E3E;
+  background:#E8F5EC;border-radius:8px;padding:8px 12px;margin:2px 0 4px}
+@media (prefers-color-scheme:dark){p.lyric{color:#7DDB95;background:#183323}}
+p.gloss{color:var(--ink-soft);font-size:15.5px}
+p.point{background:var(--accent-soft);color:var(--ink);border-radius:8px;
+  padding:11px 14px;font-size:15px;margin-top:6px}
+p.tip{border-left:3px solid var(--amber);background:var(--amber-soft);
+  border-radius:0 8px 8px 0;padding:11px 15px;font-size:15px;margin-top:6px}
+p.tip + p{padding-left:15px;font-size:15px}
+p.bullet{font-family:var(--mono);font-size:14px;color:var(--ink-soft)}
+p.numbered{font-family:var(--mono);font-weight:600;font-size:16px;color:var(--accent);
+  margin-top:10px}
+p.numbered + p.gloss{padding-left:22px;font-size:15px}
+.sec-pick .blk p.en{font-family:var(--mono);font-size:26px;font-weight:600;
+  color:var(--accent);line-height:1.3}
+.sec-turn{background:var(--surface);border:1px solid var(--rule);border-radius:14px;
+  padding:26px 24px;margin:34px 0}
+.sec-turn h2{margin-bottom:14px}
+.sec-aside h2{color:var(--amber)}
+.sec-aside{background:var(--amber-soft);border:1px solid var(--rule);
+  border-radius:14px;padding:24px 22px;margin:8px 0}
+.sec-intro{padding-top:30px}
+.sec-intro .blk p{font-size:16.5px;color:var(--ink)}
+p.url a{font-family:var(--mono);font-size:13.5px;color:var(--accent);
+  word-break:break-all}
+.sec-end{border-bottom:none}
+.wrap .sec,.wrap .tags{text-align:center}
+.wrap .sec p.tip,.wrap .sec p.point{text-align:center;border-left:none;border-radius:8px}
+.sec-end .blk p{color:var(--ink-soft)}
+.tags{font-family:var(--mono);font-size:12.5px;color:var(--muted);
+  line-height:2;padding-top:26px;word-spacing:.3em}
+.copytitle{margin:38px 0 0;padding:18px 20px;background:var(--surface);
+  border:1px dashed var(--rule);border-radius:12px}
+.copytitle .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--muted);display:block;margin-bottom:7px}
+.copytitle .val{font-size:15px;font-weight:600;color:var(--ink);line-height:1.5}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);
+  background:var(--ink);color:var(--ground);font-size:13.5px;font-weight:500;
+  padding:10px 20px;border-radius:999px;opacity:0;pointer-events:none;
+  transition:opacity .2s}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <span class="who">Good Morning Pops · 원고</span>
+  <button class="ghost" onclick="copyTitle()">제목 복사</button>
+  <button onclick="copyAll()">본문 복사</button>
+</div>
+
+<div class="wrap">
+  <header class="hero">
+    <p class="eyebrow">오늘의 팝송 영어</p>
+    <h1>I Like It</h1>
+    <p class="artist">DeBarge</p>
+    <p class="deck">제목과 본문을 복사할 수 있습니다. 선곡표 이미지는 본문 미리보기에서 확인하세요.</p>
+  <p style="display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin:18px auto 0"><a href="../../2026-12-04_I%20Like%20It_DeBarge_GMP%20%EC%88%98%EC%97%85%EC%B9%B4%EB%93%9C.html" style="display:inline-block;padding:10px 16px;background:#34425b;color:white;border-radius:999px;text-decoration:none;font-weight:700">수업 카드 열기</a><a href="../../2026_12_04_i_like_it_quest.html" style="display:inline-block;padding:10px 16px;background:#34425b;color:white;border-radius:999px;text-decoration:none;font-weight:700">GMP Quest 열기</a></p></header>
+
+  <section class="sec sec-intro"><div class="blk"><p>오늘의 곡은 가족 그룹 DeBarge의</p><p>1982년 앨범 〈All This Love〉에 실린 I Like It입니다.</p><p>부드러운 R&amp;B·소울 리듬에</p><p>상대의 작은 말과 행동에 마음이 끌리는 순간을 담았어요.</p></div><div class="blk"><p>🎥 오늘 노래 먼저 듣기</p><p class="url"><a href="https://www.youtube.com/watch?v=7nXkXCpxnxE" target="_blank" rel="noopener">https://www.youtube.com/watch?v=7nXkXCpxnxE</a></p></div><div class="blk"><p>기대보다 좋았던 결과를 말하고,</p><p>감탄한 순간을 표현하고,</p><p>동료에게 아이디어를 상의하는 영어를 익혀요.</p></div><div class="blk"><p>코플레이트 고양센터 업무 예문은</p><p>학습을 위해 가정한 상황입니다.</p></div><div class="blk"><p>오늘의 목표도 늘 똑같습니다.</p><p>세 표현을 보고, 하나라도 내 문장으로 만들기.</p><p>그럼 오늘의 GMP 영어 시작합니다.</p></div></section>
+
+  <section class="sec sec-expr"><h2>📌 오늘의 영어 ①</h2><p class="phrase">seem + 형용사 / be satisfied with</p><p class="phrase-ko">~인 것 같다 / ~에 만족하다</p><div class="blk"><p>오늘 문장에서는:</p><p class="lyric">It seems so satisfying to me.</p><p class="gloss">→ 제게는 정말 만족스러운 것 같아요.</p></div><div class="blk"><p>방송 복습에서는 It을 넣어 한 문장으로 연습했어요.</p><p>seems 뒤에 느낌을 나타내는 형용사가 옵니다.</p><p>so는 ‘정말, 아주’라는 뜻이에요.</p></div><div class="blk"><p class="en">I&#x27;m satisfied with the new packing layout.</p><p class="gloss">→ 새 포장 작업 배치에 만족해요.</p></div><div class="blk"><p class="en">The handover process seems much smoother now.</p><p class="gloss">→ 이제 인수인계 절차가 훨씬 매끄러워진 것 같아요.</p></div><div class="blk"><p class="tip">💡 satisfying은 만족감을 주는 일이나 결과에,</p><p>satisfied는 만족감을 느끼는 사람에게 씁니다.</p></div><div class="blk"><p>새 배치를 써 본 뒤 의견을 물으면</p><p>“I’m satisfied with it.”이라고 답할 수 있어요.</p></div></section><section class="sec sec-expr"><h2>📌 오늘의 영어 ②</h2><p class="phrase">blow someone’s mind / be impressed by</p><p class="phrase-ko">깜짝 놀라게 하다 / ~에 감탄하다</p><div class="blk"><p>오늘 문장에서는:</p><p class="lyric">You&#x27;re blowing my mind.</p><p class="gloss">→ 정말 놀랍고 감탄이 나와요.</p></div><div class="blk"><p>예상보다 훨씬 인상적인 일을 봤을 때</p><p>크게 놀랐다는 느낌을 주는 구어 표현이에요.</p><p>노래에선 상대의 말에 감탄하는 장면입니다.</p></div><div class="blk"><p class="en">The speed of that scanner blew my mind.</p><p class="gloss">→ 그 스캐너가 너무 빨라서 깜짝 놀랐어요.</p></div><div class="blk"><p class="en">I was impressed by how neatly you packed everything.</p><p class="gloss">→ 전부 깔끔하게 포장하신 게 인상적이었어요.</p></div><div class="blk"><p class="tip">💡 blow의 과거형은 blew입니다.</p><p>업무에서 차분히 칭찬할 때는</p><p>“I was impressed by …”라고 말해 보세요.</p></div><div class="blk"><p>친구가 예상 밖의 실력을 보여줬다면</p><p>“That blew my mind!”라고 반응할 수 있어요.</p></div></section><section class="sec sec-expr"><h2>📌 오늘의 영어 ③</h2><p class="phrase">run something by someone</p><p class="phrase-ko">의견을 구하려고 ~을 말해 보다</p><div class="blk"><p>오늘 문장에서는:</p><p class="lyric">Let me run this by you just one more time.</p><p class="gloss">→ 이걸 딱 한 번만 더 말씀드리고 의견을 들어볼게요.</p></div><div class="blk"><p>run 뒤엔 상의할 내용,</p><p>by 뒤엔 의견을 듣고 싶은 사람을 넣습니다.</p><p>just one more time은 ‘딱 한 번만 더’예요.</p></div><div class="blk"><p class="en">Can I run the new pickup plan by you?</p><p class="gloss">→ 새 수거 계획을 말씀드리고 의견을 들어도 될까요?</p></div><div class="blk"><p class="en">Let&#x27;s run the draft by the team first.</p><p class="gloss">→ 먼저 팀에 초안을 보여드리고 의견을 들어봐요.</p></div><div class="blk"><p class="tip">💡 상대 의견을 들으려면 run this by you,</p><p>내용을 다시 들려주려면 tell you again을 쓸 수 있어요.</p></div><div class="blk"><p>회의 전에 아이디어가 하나 있다면</p><p class="en">“Can I run an idea by you?”라고 말해 보세요.</p></div><div class="blk"><p>30초 복습</p></div><div class="blk"><p class="numbered">① be satisfied with — ~에 만족하다</p><p class="numbered">② blow someone’s mind — 크게 놀라게 하다</p><p class="numbered">③ run something by someone — 의견을 구하려고 ~을 말해 보다</p></div><div class="blk"><p>화자는 상대의 말과 행동에서 만족감을 느끼고,</p><p>그 매력에 감탄하며, 자신의 마음을 한 번 더 전해요.</p></div><div class="blk"><p>발음도 한 줄만</p></div><div class="blk"><p class="bullet">· seems so → seems의 /z/를 살리고 바로 so로 이어 읽기</p><p class="bullet">· blowing my mind → blowing 끝 /ŋ/에 g 소리를 덧붙이지 않기</p><p class="bullet">· run this by you → 한 덩어리로 읽고 by 뒤에 상대 말하기</p></div></section><section class="sec sec-pick"><h2>⭐ 오늘 딱 한 표현</h2><div class="blk"><p class="en">Can I run an idea by you?</p></div><div class="blk"><p>결정하기 전에 상대의 의견을 구할 때 쓰는 한마디예요.</p><p class="en">idea를 draft, schedule, plan으로 바꾸면</p><p>오늘 확인하고 싶은 내용을 말할 수 있습니다.</p></div><div class="blk"><p class="en">YOUR TURN</p><p>아래 문장을 완성해 보세요.</p></div><div class="blk"><p class="en">Can I run ________ by you before ________?</p></div><div class="blk"><p>예를 들면,</p><p class="en">Can I run the new delivery schedule by you before the meeting?</p><p>회의 전에 새 납품 일정을 보여드리고 의견을 들어도 될까요?</p></div><div class="blk"><p>댓글에 여러분의 문장 하나 남겨 주세요.</p></div></section><section class="sec sec-aside"><h2>📌 이번 주 굿모닝팝스 다시 보기 (11월 30일~12월 4일)</h2><div class="blk"><p>아래는 이번 주 선곡표입니다.</p><p><img src="weekly/2026-11-30_%EC%84%A0%EA%B3%A1%ED%91%9C.png" alt="11월 30일부터 12월 4일까지의 굿모닝 팝스 선곡표" style="display:block;max-width:100%;height:auto;border-radius:16px;margin:16px auto"></p></div><div class="blk"><p class="en">11/30(월) Be My Baby — Bea Miller</p><p>대표 표현은 make you proud, ‘자랑스럽게 하다’예요.</p><p>노래</p><p class="url"><a href="https://www.youtube.com/watch?v=EQAAmUx2vjk" target="_blank" rel="noopener">https://www.youtube.com/watch?v=EQAAmUx2vjk</a></p><p>방송</p><p class="url"><a href="https://www.youtube.com/watch?v=QDtJQBf1tLM" target="_blank" rel="noopener">https://www.youtube.com/watch?v=QDtJQBf1tLM</a></p><p>수업 카드</p><p class="url"><a href="https://can314eugene.github.io/GMP/cards/2026_11_30_be_my_baby_bea_miller.html" target="_blank" rel="noopener">https://can314eugene.github.io/GMP/cards/2026_11_30_be_my_baby_bea_miller.html</a></p></div><div class="blk"><p class="en">12/1(화) That Man — Caro Emerald</p><p>대표 표현은 I’d better …, ‘~하는 게 좋겠어요’예요.</p><p>노래</p><p class="url"><a href="https://www.youtube.com/watch?v=CFA6dEwWOb4" target="_blank" rel="noopener">https://www.youtube.com/watch?v=CFA6dEwWOb4</a></p><p>방송</p><p class="url"><a href="https://www.youtube.com/watch?v=Jzz7sUl7HhQ" target="_blank" rel="noopener">https://www.youtube.com/watch?v=Jzz7sUl7HhQ</a></p><p>수업 카드</p><p class="url"><a href="https://can314eugene.github.io/GMP/cards/2026_12_01_that_man_caro_emerald.html" target="_blank" rel="noopener">https://can314eugene.github.io/GMP/cards/2026_12_01_that_man_caro_emerald.html</a></p></div><div class="blk"><p class="en">12/2(수) This and That — WIM</p><p>대표 표현은 drop a pin, ‘지도에 핀을 찍다’예요.</p><p>노래</p><p class="url"><a href="https://www.youtube.com/watch?v=7PEdVdZ5irg" target="_blank" rel="noopener">https://www.youtube.com/watch?v=7PEdVdZ5irg</a></p><p>방송</p><p class="url"><a href="https://www.youtube.com/watch?v=46RBvOf46ec" target="_blank" rel="noopener">https://www.youtube.com/watch?v=46RBvOf46ec</a></p><p>수업 카드</p><p class="url"><a href="https://can314eugene.github.io/GMP/cards/2026_12_02_this_and_that_wim.html" target="_blank" rel="noopener">https://can314eugene.github.io/GMP/cards/2026_12_02_this_and_that_wim.html</a></p></div><div class="blk"><p class="en">12/3(목) Lash Out — Alice Merton</p><p>곡 제목 속 lash out은 ‘화를 내며 쏘아붙이다’라는 뜻이에요.</p><p>노래</p><p class="url"><a href="https://www.youtube.com/watch?v=IryLa6_9bxc" target="_blank" rel="noopener">https://www.youtube.com/watch?v=IryLa6_9bxc</a></p><p>방송</p><p class="url"><a href="https://www.youtube.com/watch?v=0TGGNqxzpts" target="_blank" rel="noopener">https://www.youtube.com/watch?v=0TGGNqxzpts</a></p></div><div class="blk"><p class="en">12/4(금) I Like It — DeBarge</p><p>대표 표현은 run something by someone, ‘말해 보고 의견을 구하다’예요.</p><p>노래</p><p class="url"><a href="https://www.youtube.com/watch?v=7nXkXCpxnxE" target="_blank" rel="noopener">https://www.youtube.com/watch?v=7nXkXCpxnxE</a></p></div></section><section class="sec sec-link"><h2>🔗 지난 수업 카드 전체 보기</h2><div class="blk"><p class="url"><a href="https://can314eugene.github.io/GMP/" target="_blank" rel="noopener">https://can314eugene.github.io/GMP/</a></p></div><div class="blk"><p>다음 주 월요일 아침에도 Good Morning Pops와 함께</p><p>하루 세 표현,</p><p>그중 하나를 골라 자기 상황에 맞게 말해 봅니다.</p><p>매일 아침 5분, 영어 한 문장을 쌓아갑니다.</p></div><div class="blk"><p>이 글은 굿모닝 팝스 학습 메모를 바탕으로</p><p>AI의 도움을 받아 정리했습니다.</p></div></section>
+
+  <p class="tags">#굿모닝팝스 #GMP #BNI #팝송으로쉽게영어공부 #소울팝송 #실무영어 #ILikeIt #DeBarge #팝송영어</p>
+
+  <div class="copytitle">
+    <span class="lbl">블로그 제목</span>
+    <span class="val" id="post-title">[굿모닝팝스 26년 12월 4일] I Like It — DeBarge | run this by you</span>
+  </div>
+</div>
+
+<div class="toast" id="toast">복사했습니다</div>
+<pre id="raw" hidden>제목: [굿모닝팝스 26년 12월 4일] I Like It — DeBarge | run this by you
+
+🎧 Good Morning Pops
+I Like It — DeBarge
+
+오늘의 곡은 가족 그룹 DeBarge의
+1982년 앨범 〈All This Love〉에 실린 I Like It입니다.
+부드러운 R&amp;B·소울 리듬에
+상대의 작은 말과 행동에 마음이 끌리는 순간을 담았어요.
+
+🎥 오늘 노래 먼저 듣기
+https://www.youtube.com/watch?v=7nXkXCpxnxE
+
+기대보다 좋았던 결과를 말하고,
+감탄한 순간을 표현하고,
+동료에게 아이디어를 상의하는 영어를 익혀요.
+
+코플레이트 고양센터 업무 예문은
+학습을 위해 가정한 상황입니다.
+
+오늘의 목표도 늘 똑같습니다.
+세 표현을 보고, 하나라도 내 문장으로 만들기.
+그럼 오늘의 GMP 영어 시작합니다.
+
+📌 오늘의 영어 ①
+seem + 형용사 / be satisfied with
+~인 것 같다 / ~에 만족하다
+
+오늘 문장에서는:
+It seems so satisfying to me.
+→ 제게는 정말 만족스러운 것 같아요.
+
+방송 복습에서는 It을 넣어 한 문장으로 연습했어요.
+seems 뒤에 느낌을 나타내는 형용사가 옵니다.
+so는 ‘정말, 아주’라는 뜻이에요.
+
+I&#x27;m satisfied with the new packing layout.
+→ 새 포장 작업 배치에 만족해요.
+
+The handover process seems much smoother now.
+→ 이제 인수인계 절차가 훨씬 매끄러워진 것 같아요.
+
+💡 satisfying은 만족감을 주는 일이나 결과에,
+satisfied는 만족감을 느끼는 사람에게 씁니다.
+
+새 배치를 써 본 뒤 의견을 물으면
+“I’m satisfied with it.”이라고 답할 수 있어요.
+
+📌 오늘의 영어 ②
+blow someone’s mind / be impressed by
+깜짝 놀라게 하다 / ~에 감탄하다
+
+오늘 문장에서는:
+You&#x27;re blowing my mind.
+→ 정말 놀랍고 감탄이 나와요.
+
+예상보다 훨씬 인상적인 일을 봤을 때
+크게 놀랐다는 느낌을 주는 구어 표현이에요.
+노래에선 상대의 말에 감탄하는 장면입니다.
+
+The speed of that scanner blew my mind.
+→ 그 스캐너가 너무 빨라서 깜짝 놀랐어요.
+
+I was impressed by how neatly you packed everything.
+→ 전부 깔끔하게 포장하신 게 인상적이었어요.
+
+💡 blow의 과거형은 blew입니다.
+업무에서 차분히 칭찬할 때는
+“I was impressed by …”라고 말해 보세요.
+
+친구가 예상 밖의 실력을 보여줬다면
+“That blew my mind!”라고 반응할 수 있어요.
+
+📌 오늘의 영어 ③
+run something by someone
+의견을 구하려고 ~을 말해 보다
+
+오늘 문장에서는:
+Let me run this by you just one more time.
+→ 이걸 딱 한 번만 더 말씀드리고 의견을 들어볼게요.
+
+run 뒤엔 상의할 내용,
+by 뒤엔 의견을 듣고 싶은 사람을 넣습니다.
+just one more time은 ‘딱 한 번만 더’예요.
+
+Can I run the new pickup plan by you?
+→ 새 수거 계획을 말씀드리고 의견을 들어도 될까요?
+
+Let&#x27;s run the draft by the team first.
+→ 먼저 팀에 초안을 보여드리고 의견을 들어봐요.
+
+💡 상대 의견을 들으려면 run this by you,
+내용을 다시 들려주려면 tell you again을 쓸 수 있어요.
+
+회의 전에 아이디어가 하나 있다면
+“Can I run an idea by you?”라고 말해 보세요.
+
+30초 복습
+
+① be satisfied with — ~에 만족하다
+② blow someone’s mind — 크게 놀라게 하다
+③ run something by someone — 의견을 구하려고 ~을 말해 보다
+
+화자는 상대의 말과 행동에서 만족감을 느끼고,
+그 매력에 감탄하며, 자신의 마음을 한 번 더 전해요.
+
+발음도 한 줄만
+
+· seems so → seems의 /z/를 살리고 바로 so로 이어 읽기
+· blowing my mind → blowing 끝 /ŋ/에 g 소리를 덧붙이지 않기
+· run this by you → 한 덩어리로 읽고 by 뒤에 상대 말하기
+
+⭐ 오늘 딱 한 표현
+Can I run an idea by you?
+
+결정하기 전에 상대의 의견을 구할 때 쓰는 한마디예요.
+idea를 draft, schedule, plan으로 바꾸면
+오늘 확인하고 싶은 내용을 말할 수 있습니다.
+
+YOUR TURN
+아래 문장을 완성해 보세요.
+
+Can I run ________ by you before ________?
+
+예를 들면,
+Can I run the new delivery schedule by you before the meeting?
+회의 전에 새 납품 일정을 보여드리고 의견을 들어도 될까요?
+
+댓글에 여러분의 문장 하나 남겨 주세요.
+
+📌 이번 주 굿모닝팝스 다시 보기 (11월 30일~12월 4일)
+아래는 이번 주 선곡표입니다.
+
+11/30(월) Be My Baby — Bea Miller
+대표 표현은 make you proud, ‘자랑스럽게 하다’예요.
+노래
+https://www.youtube.com/watch?v=EQAAmUx2vjk
+방송
+https://www.youtube.com/watch?v=QDtJQBf1tLM
+수업 카드
+https://can314eugene.github.io/GMP/cards/2026_11_30_be_my_baby_bea_miller.html
+
+12/1(화) That Man — Caro Emerald
+대표 표현은 I’d better …, ‘~하는 게 좋겠어요’예요.
+노래
+https://www.youtube.com/watch?v=CFA6dEwWOb4
+방송
+https://www.youtube.com/watch?v=Jzz7sUl7HhQ
+수업 카드
+https://can314eugene.github.io/GMP/cards/2026_12_01_that_man_caro_emerald.html
+
+12/2(수) This and That — WIM
+대표 표현은 drop a pin, ‘지도에 핀을 찍다’예요.
+노래
+https://www.youtube.com/watch?v=7PEdVdZ5irg
+방송
+https://www.youtube.com/watch?v=46RBvOf46ec
+수업 카드
+https://can314eugene.github.io/GMP/cards/2026_12_02_this_and_that_wim.html
+
+12/3(목) Lash Out — Alice Merton
+곡 제목 속 lash out은 ‘화를 내며 쏘아붙이다’라는 뜻이에요.
+노래
+https://www.youtube.com/watch?v=IryLa6_9bxc
+방송
+https://www.youtube.com/watch?v=0TGGNqxzpts
+
+12/4(금) I Like It — DeBarge
+대표 표현은 run something by someone, ‘말해 보고 의견을 구하다’예요.
+노래
+https://www.youtube.com/watch?v=7nXkXCpxnxE
+
+🔗 지난 수업 카드 전체 보기
+https://can314eugene.github.io/GMP/
+
+다음 주 월요일 아침에도 Good Morning Pops와 함께
+하루 세 표현,
+그중 하나를 골라 자기 상황에 맞게 말해 봅니다.
+매일 아침 5분, 영어 한 문장을 쌓아갑니다.
+
+이 글은 굿모닝 팝스 학습 메모를 바탕으로
+AI의 도움을 받아 정리했습니다.
+
+#굿모닝팝스 #GMP #BNI #팝송으로쉽게영어공부 #소울팝송 #실무영어 #ILikeIt #DeBarge #팝송영어
+</pre>
+<script type="application/json" id="lyrics">["It seems so satisfying to me.", "Let me run this by you just one more time.", "You're blowing my mind."]</script>
+
+<script>
+function toast(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('on');
+  clearTimeout(t._t); t._t=setTimeout(function(){t.classList.remove('on');},1600);
+}
+function put(text,msg){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){toast(msg);},function(){fallback(text,msg);});
+  } else { fallback(text,msg); }
+}
+function fallback(text,msg){
+  var ta=document.createElement('textarea');
+  ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); toast(msg); }
+  catch(e){ toast('복사에 실패했어요. 길게 눌러 직접 선택해 주세요'); }
+  document.body.removeChild(ta);
+}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function richHtml(body){
+  // 네이버 에디터용: 가운데 정렬, 넉넉한 줄간격, 빈 줄은 빈 문단, 가사 세 문장은 초록색 굵게
+  var lyrics=[];
+  try{ lyrics=JSON.parse(document.getElementById('lyrics').textContent||'[]'); }catch(e){}
+  var P='<p style="text-align:center;line-height:2;margin:0">';
+  var prev='';
+  return body.split('\n').map(function(l){
+    var t=l.trim(), after=(prev==='오늘 문장에서는:'); prev=t;
+    if(!t) return P+'&nbsp;</p>';
+    if(after && lyrics.indexOf(t)>=0)
+      return P+'<span style="color:#1E8E3E;font-weight:bold;font-size:17px">'+esc(t)+'</span></p>';
+    if(/^https?:\/\/\S+\.(png|jpe?g|gif|webp)$/i.test(t)) return P+'<img src="'+esc(t)+'" alt="이번 주 선곡표" style="max-width:100%"></p>';
+    if(/^https?:\/\/\S+$/.test(t)) return P+'<a href="'+esc(t)+'">'+esc(t)+'</a></p>';
+    if(/^(📌|⭐|🔗|🎥|🎧)/.test(t) || /^(30초 복습|발음도 한 줄만|YOUR TURN)$/.test(t))
+      return P+'<b>'+esc(t)+'</b></p>';
+    return P+esc(t)+'</p>';
+  }).join('');
+}
+function copyAll(){
+  var raw=document.getElementById('raw').textContent;
+  var body=raw.replace(/^제목:.*\n+/,'');
+  if(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write){
+    var item=new ClipboardItem({
+      'text/html':new Blob([richHtml(body)],{type:'text/html'}),
+      'text/plain':new Blob([body],{type:'text/plain'})
+    });
+    navigator.clipboard.write([item]).then(function(){toast('본문을 복사했습니다 (가사 초록색 포함)');},
+      function(){put(body,'본문을 복사했습니다');});
+  } else { put(body,'본문을 복사했습니다'); }
+}
+function copyTitle(){
+  put(document.getElementById('post-title').textContent.trim(),'제목을 복사했습니다');
+}
+</script>
+</body>
+</html>
