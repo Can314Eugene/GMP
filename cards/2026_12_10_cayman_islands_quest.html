@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GMP Quest · Cayman Islands — Kings of Convenience</title>
+<!--
+  GMP Quest · 게임형 팝송 영어 (듀오링고 스타일)
+  - 데이터는 스크립트 맨 위 LESSON_DATA 하나만 바꾸면 다른 곡으로 교체됩니다.
+  - 진행 기록은 localStorage 키 gmp_quest_v1 에 저장됩니다 (곡별로 song.id 아래 누적).
+-->
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --green:#58CC02;--green-d:#46A302;--green-l:#D7FFB8;
+  --blue:#1CB0F6;--blue-d:#1899D6;--blue-l:#DDF4FF;
+  --red:#FF4B4B;--red-d:#EA2B2B;--red-l:#FFDFE0;
+  --yellow:#FFC800;--yellow-d:#E5A500;--yellow-l:#FFF5C2;
+  --purple:#CE82FF;--purple-d:#A560EB;
+  --gray:#E5E5E5;--gray-d:#AFAFAF;--text:#3C3C3C;--sub:#777;--bg:#FFFFFF;
+}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Apple SD Gothic Neo','Noto Sans KR',sans-serif;background:#F7F7F7;color:var(--text);font-size:16px;line-height:1.5}
+.app{max-width:520px;margin:0 auto;min-height:100vh;background:var(--bg);display:flex;flex-direction:column;position:relative}
+.screen{display:none;flex:1;flex-direction:column}
+.screen.active{display:flex}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+
+/* ===== 3D 버튼 ===== */
+.btn{display:block;width:100%;padding:14px 18px;border-radius:16px;font-size:16px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#fff;background:var(--green);border-bottom:4px solid var(--green-d);transition:transform .05s,filter .1s}
+.btn:active{transform:translateY(3px);border-bottom-width:1px}
+.btn.disabled{background:var(--gray);border-bottom-color:#CFCFCF;color:var(--gray-d);pointer-events:none}
+.btn.blue{background:var(--blue);border-bottom-color:var(--blue-d)}
+.btn.red{background:var(--red);border-bottom-color:var(--red-d)}
+.btn.white{background:#fff;color:var(--blue);border:2px solid var(--gray);border-bottom:4px solid var(--gray)}
+.btn.yellow{background:var(--yellow);border-bottom-color:var(--yellow-d);color:#5a4100}
+.btn.sm{padding:10px 14px;font-size:14px;width:auto;display:inline-block}
+
+/* ===== 상단 바 ===== */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:2px solid var(--gray);position:sticky;top:0;background:#fff;z-index:5}
+.stat{display:flex;align-items:center;gap:5px;font-weight:800;font-size:15px}
+.stat.streak{color:#FF9600}.stat.xp{color:var(--yellow-d)}.stat.heart{color:var(--red)}.stat.lv{color:var(--purple-d)}
+.stat small{font-size:11px;font-weight:700;color:var(--sub)}
+
+/* ===== 경로 화면 ===== */
+.unit-card{margin:16px;background:linear-gradient(135deg,#1CB0F6,#8C6CFF);border-radius:20px;padding:18px 20px;color:#fff;box-shadow:0 4px 0 #1484b8}
+.unit-card .u-tag{font-size:11px;font-weight:800;letter-spacing:.1em;opacity:.85;text-transform:uppercase}
+.unit-card h1{font-size:21px;font-weight:900;margin:4px 0 2px}
+.unit-card p{font-size:13px;opacity:.92}
+.unit-card .u-row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.unit-card .u-btn{background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.6);color:#fff;font-weight:800;font-size:13px;padding:8px 12px;border-radius:12px}
+.goal{margin:0 16px 8px;background:#fff;border:2px solid var(--gray);border-radius:16px;padding:12px 14px}
+.goal .g-top{display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:var(--sub)}
+.goal .g-top b{color:var(--text)}
+.bar{height:14px;background:var(--gray);border-radius:10px;overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;background:var(--yellow);border-radius:10px;transition:width .5s}
+.bar.green>i{background:var(--green)}
+.path{padding:10px 0 110px;position:relative}
+.node-wrap{display:flex;justify-content:center;margin:14px 0;position:relative}
+.node{width:78px;height:78px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;position:relative;background:var(--gray);border-bottom:7px solid #BDBDBD;transition:transform .08s}
+.node:active{transform:translateY(4px);border-bottom-width:3px}
+.node.done{background:var(--green);border-bottom-color:var(--green-d)}
+.node.active{background:var(--blue);border-bottom-color:var(--blue-d);animation:pulse 1.6s infinite}
+.node.boss{width:90px;height:90px;font-size:36px}
+.node.boss.active{background:var(--purple);border-bottom-color:var(--purple-d)}
+.node.boss.done{background:var(--yellow);border-bottom-color:var(--yellow-d)}
+.node.locked{filter:grayscale(1);opacity:.7}
+.node .crown{position:absolute;top:-10px;right:-8px;font-size:22px;filter:drop-shadow(0 1px 0 #0003)}
+.node .lock{position:absolute;bottom:-4px;right:-2px;font-size:16px}
+.node-label{position:absolute;left:50%;top:50%;transform:translate(70px,-50%);width:150px;font-size:13px;font-weight:800;color:var(--sub);line-height:1.3}
+.node-label b{display:block;color:var(--text);font-size:14px}
+.node-wrap.left{justify-content:flex-start;padding-left:70px}.node-wrap.right{justify-content:flex-end;padding-right:70px}
+.node-wrap.right .node-label{left:auto;right:50%;transform:translate(-70px,-50%);text-align:right}
+.start-bubble{position:absolute;top:-46px;left:50%;transform:translateX(-50%);background:#fff;border:2px solid var(--gray);border-radius:12px;padding:5px 12px;font-size:12px;font-weight:900;color:var(--green);white-space:nowrap;animation:bob 1.2s infinite}
+.start-bubble:after{content:"";position:absolute;left:50%;bottom:-7px;width:10px;height:10px;background:#fff;border-right:2px solid var(--gray);border-bottom:2px solid var(--gray);transform:translateX(-50%) rotate(45deg)}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(28,176,246,.45)}60%{box-shadow:0 0 0 14px rgba(28,176,246,0)}}
+@keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-4px)}}
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;background:#fff;border-top:2px solid var(--gray);display:flex;justify-content:space-around;padding:10px 0 14px;z-index:5}
+.bottom-nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:800;color:var(--sub);padding:4px 14px;border-radius:12px}
+.bottom-nav button span{font-size:24px}
+.bottom-nav button.on{color:var(--blue);background:var(--blue-l)}
+
+/* ===== 레슨 화면 ===== */
+.lesson-top{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.lesson-top .x{font-size:26px;color:var(--gray-d);font-weight:800;line-height:1;padding:4px 8px}
+.lesson-top .bar{flex:1;margin:0;height:16px}
+.lesson-top .hearts{color:var(--red);font-weight:900;font-size:15px;min-width:40px;text-align:right}
+.ex{flex:1;padding:6px 20px 20px;display:flex;flex-direction:column}
+.ex-type{font-size:12px;font-weight:800;color:var(--sub);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.ex h2{font-size:21px;font-weight:900;margin-bottom:14px;line-height:1.35}
+.mascot-row{display:flex;gap:10px;align-items:flex-end;margin-bottom:16px}
+.mascot{font-size:52px;line-height:1}
+.bubble{position:relative;background:#fff;border:2px solid var(--gray);border-radius:14px;padding:10px 14px;font-size:18px;font-weight:700;flex:1;line-height:1.4}
+.bubble:before{content:"";position:absolute;left:-9px;top:20px;width:12px;height:12px;background:#fff;border-left:2px solid var(--gray);border-bottom:2px solid var(--gray);transform:rotate(45deg)}
+.bubble .ko{display:block;font-size:14px;color:var(--sub);font-weight:600;margin-top:4px}
+.spk{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:14px;background:var(--blue);border-bottom:4px solid var(--blue-d);color:#fff;font-size:20px;flex-shrink:0}
+.spk.big{flex:1;width:auto;height:96px;font-size:44px;border-radius:20px}
+.spk.slow{background:#fff;color:var(--blue);border:2px solid var(--gray);border-bottom:4px solid var(--gray);font-size:13px;font-weight:800;width:auto;height:96px;flex:0 0 auto;padding:0 14px;border-radius:20px}
+.spk.playing{filter:brightness(1.15)}
+.spk.mini{width:30px;height:30px;font-size:14px;vertical-align:middle;border-bottom-width:2px;border-radius:8px}
+.options{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;padding:14px 16px;border:2px solid var(--gray);border-bottom:4px solid var(--gray);border-radius:14px;background:#fff;font-size:17px;font-weight:700;color:var(--text);transition:all .1s}
+.opt .n{width:28px;height:28px;border-radius:8px;border:2px solid var(--gray);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--sub);flex-shrink:0}
+.opt.ok{border-color:var(--green);background:var(--green-l);color:var(--green-d)}
+.opt.no{border-color:var(--red);background:var(--red-l);color:var(--red-d)}
+.opt:disabled{pointer-events:none}
+.answer-line{min-height:62px;border-bottom:2px solid var(--gray);display:flex;flex-wrap:wrap;gap:8px;padding:8px 0 12px;margin-bottom:18px;align-items:flex-start}
+.answer-line.two{min-height:104px}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tile{padding:10px 14px;border:2px solid var(--gray);border-bottom:4px solid var(--gray);border-radius:12px;background:#fff;font-size:16px;font-weight:700;color:var(--text);transition:transform .08s}
+.tile:active{transform:translateY(2px)}
+.tile.used{visibility:hidden}
+.tile.placed{border-color:var(--blue);background:var(--blue-l);color:var(--blue-d)}
+.tile.placed.ok,.chip.ok{border-color:var(--green);background:var(--green-l);color:var(--green-d)}
+.tile.placed.no,.chip.no{border-color:var(--red);background:var(--red-l);color:var(--red-d)}
+.tile-count{margin-top:12px;text-align:center;font-size:13px;color:var(--sub)}
+.order-hint{margin:0 0 10px;border:1px solid var(--gray);border-radius:12px;background:#f7fbff;color:var(--text)}
+.order-hint summary{padding:10px 14px;cursor:pointer;font-size:14px;font-weight:800}
+.order-hint-body{padding:0 14px 12px;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.order-hint-btn{margin-top:8px;min-height:36px;padding:5px 10px;border:1px solid var(--blue-d);border-radius:8px;color:#125777;font-size:13px;font-weight:800;background:#fff}
+.order-hint-btn:disabled{opacity:.6}
+.order-hint-result:not(:empty){margin-top:6px;font-weight:700;color:#125777}
+.typebox{width:100%;min-height:110px;border:2px solid var(--gray);border-radius:14px;padding:14px;font-size:18px;font-family:inherit;resize:none;outline:none;background:#F7F7F7;color:var(--text)}
+.typebox[type="text"]{min-height:54px}
+.typebox:focus{border-color:var(--blue);background:#fff}
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.match-col{display:flex;flex-direction:column;gap:10px}
+.mt{padding:14px 10px;border:2px solid var(--gray);border-bottom:4px solid var(--gray);border-radius:14px;background:#fff;font-size:15px;font-weight:700;min-height:58px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.3}
+.mt.sel{border-color:var(--blue);background:var(--blue-l);color:var(--blue-d)}
+.mt.done{border-color:var(--gray);background:#F3F3F3;color:#BDBDBD;pointer-events:none}
+.mt.shake{border-color:var(--red);background:var(--red-l);animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.blank-sentence{font-size:21px;font-weight:800;line-height:2;margin-bottom:18px;text-align:center}
+.blank-slot{display:inline-block;min-width:110px;border-bottom:3px solid var(--gray-d);text-align:center;color:var(--blue-d);padding:0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.chip{padding:12px 18px;border:2px solid var(--gray);border-bottom:4px solid var(--gray);border-radius:14px;background:#fff;font-size:17px;font-weight:700}
+.speak-box{text-align:center;padding:10px 0}
+.mic{width:120px;height:120px;border-radius:50%;background:var(--blue);border-bottom:6px solid var(--blue-d);color:#fff;font-size:50px;margin:16px auto;display:flex;align-items:center;justify-content:center}
+.mic.rec{background:var(--red);border-bottom-color:var(--red-d);animation:pulse-red 1s infinite}
+@keyframes pulse-red{0%,100%{box-shadow:0 0 0 0 rgba(255,75,75,.5)}60%{box-shadow:0 0 0 18px rgba(255,75,75,0)}}
+.heard{font-size:14px;color:var(--sub);min-height:22px;margin-bottom:6px}
+.hint-tip{font-size:13px;color:var(--sub);text-align:center;margin-top:10px}
+
+.feedback{display:none;padding:18px 20px 20px;border-top:2px solid var(--gray)}
+.feedback.show{display:block}
+.feedback.ok{background:var(--green-l)}.feedback.no{background:var(--red-l)}
+.feedback h3{font-size:20px;font-weight:900;margin-bottom:4px}
+.feedback.ok h3{color:var(--green-d)}.feedback.no h3{color:var(--red-d)}
+.feedback p{font-size:15px;font-weight:600;margin-bottom:12px;color:#5a5a5a}
+.feedback .ans{font-weight:800;color:var(--red-d)}
+.feedback .tip{font-size:13px;color:#6b6b6b;background:rgba(255,255,255,.7);border-radius:10px;padding:8px 12px;margin-bottom:12px;line-height:1.5}
+.feedback.ok .tip{color:#3f7a16}
+.feedback.no .btn{background:var(--red);border-bottom-color:var(--red-d)}
+
+/* ===== 결과/오버레이 ===== */
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 24px}
+.center .big{font-size:84px;line-height:1;margin-bottom:10px;animation:pop .5s}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.center h1{font-size:26px;font-weight:900;color:var(--yellow-d);margin-bottom:6px}
+.center p{color:var(--sub);font-weight:600;margin-bottom:22px}
+.result-cards{display:flex;gap:10px;width:100%;margin-bottom:22px}
+.rc{flex:1;border-radius:16px;padding:3px;color:#fff;font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase}
+.rc div{background:#fff;border-radius:13px;padding:12px 6px;font-size:22px;font-weight:900;margin-top:4px}
+.rc.y{background:var(--yellow)}.rc.y div{color:var(--yellow-d)}
+.rc.g{background:var(--green)}.rc.g div{color:var(--green-d)}
+.rc.b{background:var(--blue)}.rc.b div{color:var(--blue-d)}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:24px}
+.overlay.show{display:flex}
+.modal{background:#fff;border-radius:22px;padding:26px 22px;max-width:380px;width:100%;text-align:center;animation:pop .4s}
+.modal .big{font-size:70px;line-height:1;margin-bottom:8px}
+.modal h2{font-size:22px;font-weight:900;margin-bottom:6px}
+.modal p{color:var(--sub);font-weight:600;margin-bottom:18px;font-size:15px}
+.modal .btn{margin-top:8px}
+
+/* ===== 프로필 ===== */
+.profile{padding:16px 16px 110px}
+.pf-head{display:flex;align-items:center;gap:14px;background:#fff;border:2px solid var(--gray);border-radius:18px;padding:16px}
+.pf-avatar{width:68px;height:68px;border-radius:50%;background:var(--purple);display:flex;align-items:center;justify-content:center;font-size:34px;border-bottom:5px solid var(--purple-d)}
+.pf-head h2{font-size:19px;font-weight:900}
+.pf-head p{font-size:13px;color:var(--sub);font-weight:700}
+.pf-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.pf-box{border:2px solid var(--gray);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.pf-box span{font-size:26px}
+.pf-box b{display:block;font-size:19px;font-weight:900}
+.pf-box small{font-size:12px;color:var(--sub);font-weight:700}
+.sec-title{font-size:17px;font-weight:900;margin:22px 0 10px}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.badge{border:2px solid var(--gray);border-radius:16px;padding:12px 6px;text-align:center}
+.badge span{font-size:32px;display:block;filter:grayscale(1);opacity:.35}
+.badge.on span{filter:none;opacity:1}
+.badge b{display:block;font-size:12px;font-weight:800;margin-top:4px}
+.badge small{font-size:10px;color:var(--sub);font-weight:700;line-height:1.2;display:block}
+.lv-table{border:2px solid var(--gray);border-radius:16px;overflow:hidden}
+.lv-row{display:flex;justify-content:space-between;padding:10px 14px;border-bottom:2px solid #F0F0F0;font-size:14px;font-weight:700;color:var(--sub)}
+.lv-row:last-child{border-bottom:none}
+.lv-row.cur{background:var(--purple);color:#fff}
+.lv-row.past{color:var(--green-d)}
+.share-box{margin-top:16px;border:2px solid var(--gray);border-radius:16px;padding:12px 14px}
+.share-box pre{font-family:inherit;font-size:13px;white-space:pre-wrap;color:var(--text);line-height:1.7}
+.note{font-size:12px;color:var(--sub);text-align:center;margin:14px 20px 0;line-height:1.6}
+.vbanner{display:none;margin:0 16px 8px;background:var(--yellow-l);border:2px solid var(--yellow);border-radius:12px;padding:10px 12px;font-size:12px;color:#6b5200;font-weight:700;line-height:1.5}
+/* Quest typography, lesson path and flashcards */
+:root{--ink:#182b3e;--muted:#53677a;--line:#dce4ea;--teal:#006752;--paper:#f4f7f7}
+body{background:#e8eeef;color:var(--ink)}
+.app{box-shadow:0 0 60px #18304710}
+.topbar{border-bottom:1px solid var(--line)}
+.unit-card,.fc-card{isolation:isolate;position:relative;overflow:hidden;color:white;background:radial-gradient(ellipse at 108% -15%,#357f81 0%,transparent 56%),linear-gradient(125deg,#15233b,#253f53 74%);border:0;box-shadow:0 8px 20px #192d3e16}
+.unit-card{padding:23px;border-radius:22px}
+.unit-card h1{font:600 clamp(36px,10vw,52px)/1.1 Georgia,serif;letter-spacing:-.035em;margin:7px 0}
+.unit-card p{max-width:35ch}
+.unit-card .u-btn{background:#ffffff12;border:1px solid #ffffff5e;font-weight:600}
+.unit-card .u-tag{color:#b9e4d7}
+.flash-launch{display:flex;align-items:center;text-align:left;gap:12px;margin:0 16px 14px;padding:16px 18px;background:#e4f3ed;border:1px solid #b4d9c8;border-radius:17px;color:#174b3f}
+.flash-launch strong,.flash-launch small{display:block}.flash-launch small{color:#47665b;font-size:12px;margin-top:2px}.flash-launch svg{width:30px;height:30px}.launch-arrow{margin-left:auto;font-size:22px}
+.bottom-nav{padding:6px 3px max(6px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.bottom-nav button{padding:5px 6px;min-height:48px;flex:1;justify-content:center}.bottom-nav button span{font-size:20px}
+.bottom-nav .on{color:#115d4e!important;background:#eaf4ef!important}
+.path{padding:4px 18px 90px}.node-wrap,.node-wrap.left,.node-wrap.right{justify-content:stretch;padding:0;margin:0}
+.node-wrap>div{display:flex;align-items:center;gap:15px;width:100%;padding:13px 0;border-bottom:1px solid var(--line)}
+.node,.node.boss{flex:none;width:54px;height:54px;font-size:23px;border-bottom-width:3px}.node.active{animation:none}
+.node-label,.node-wrap.right .node-label{position:static;transform:none;width:auto;text-align:left;line-height:1.45;min-width:0;font-weight:500;color:var(--muted)}
+.node-label b{font-size:15px}.start-bubble{display:none}.node .crown{font-size:17px}
+#scr-flash{padding:22px 20px 92px;background:linear-gradient(180deg,#fafbf9,#fff 66%);color:var(--ink)}
+.fc-main{width:100%}.fc-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.fc-top h1{font-size:26px;letter-spacing:-.055em}.fc-song{color:var(--muted);font-size:14px;margin:4px 0 15px;line-height:1.6}
+.fc-total{background:#e5f2ea;border-radius:22px;color:var(--teal);font-size:13px;font-weight:750;padding:5px 12px}
+.fc-filter{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 12px}
+.fc-filter button,.fc-switch button,.fc-audio,.fc-action{border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:14px;font-weight:650;min-height:44px;background:white}
+.fc-filter button{padding-inline:4px;white-space:nowrap}.fc-filter button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+.fc-switch{display:flex;border-radius:13px;background:#ebf0f1;padding:3px;margin-bottom:16px}.fc-switch button{flex:1;background:transparent;border:0;color:#4c626b;min-height:38px}
+.fc-switch button[aria-pressed=true]{background:white;color:#174c45;box-shadow:0 1px 4px #16273520}
+.fc-meta{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--muted);font-weight:650}
+.fc-progress{display:block;border:0;border-radius:8px;height:5px;width:100%;margin:8px 0 14px;overflow:hidden;background:#e5eceb;accent-color:var(--teal)}
+.fc-progress::-webkit-progress-bar{background:#e5eceb}.fc-progress::-webkit-progress-value{background:#328978}
+.fc-card{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:14px;width:100%;min-height:225px;border-radius:24px;padding:20px 22px;text-align:left;transition:background-color .2s;box-shadow:0 6px 0 -2px #c6d9d5,0 12px 25px #14273416}
+.fc-card::after,.unit-card::after{content:"";position:absolute;z-index:-1;width:170px;height:170px;right:-58px;bottom:-105px;border:1px solid #ffffff29;border-radius:50%;box-shadow:0 0 0 12px #ffffff0a,0 0 0 25px #ffffff0b,0 0 0 39px #ffffff09,0 0 0 54px #ffffff09;pointer-events:none}
+.fc-card.answer{background:#e8f4ed;color:#12362a;border:1px solid #afcfbc}
+.fc-card.answer::after{display:none}.fc-label,.fc-flip{font-size:12px;font-weight:650;letter-spacing:.02em;color:#c2ded9}
+.fc-card.answer .fc-label,.fc-card.answer .fc-flip{color:#426a54}
+.fc-word{display:block;font-family:Georgia,serif;font-weight:500;font-size:clamp(25px,6.5vw,36px);letter-spacing:-.025em;line-height:1.23;overflow-wrap:anywhere}
+.fc-word:lang(ko){font-family:inherit;font-size:clamp(23px,5.8vw,30px);font-weight:700;word-break:keep-all;line-height:1.4}
+.fc-tip{font-size:14px;line-height:1.55;font-weight:500;color:#355944;word-break:keep-all}
+.fc-actions{display:flex;gap:8px;margin-top:13px}.fc-actions .fc-action{flex:1}.fc-action.primary{background:var(--teal);color:#fff;border-color:var(--teal)}.fc-action.retry{color:#803d28;background:#fbede3;border-color:#ead4bf}
+.fc-audio{margin-top:14px;background:transparent;color:#315e61}.fc-status{font-size:13px;color:var(--muted);margin:12px 0}
+.fc-end{margin-top:12px;padding:25px;border-radius:20px;border:1px solid var(--line);background:#f2f7f4}.fc-end h2{font-size:21px}.fc-end p{margin:7px 0 16px;color:#476357}
+[hidden]{display:none!important}button:focus-visible,a:focus-visible{outline:3px solid #2780da;outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){.fc-card.turning{animation:turn-in .19s ease-out}@keyframes turn-in{from{transform:perspective(700px) rotateY(-9deg);opacity:.8}to{transform:none;opacity:1}}}
+@media(max-width:370px){#scr-flash{padding-left:14px;padding-right:14px}.fc-filter{gap:4px}.fc-filter button{padding:7px 9px;font-size:13px}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ================= 경로 화면 ================= -->
+<div id="scr-path" class="screen active">
+  <div class="topbar">
+    <div class="stat streak">🔥 <span id="st-streak">0</span><small>일</small></div>
+    <div class="stat lv">🏅 <span id="st-level">Lv.1</span></div>
+    <div class="stat xp">⚡ <span id="st-xp">0</span><small>XP</small></div>
+  </div>
+  <div class="vbanner" id="vbanner"></div>
+  <div class="unit-card">
+    <div class="u-tag" id="u-tag">Good Morning Pops</div>
+    <h1 id="u-title">GMP Quest</h1>
+    <p id="u-sub"></p>
+    <div class="u-row">
+      <button class="u-btn" onclick="speakSeq(LESSON_DATA.sentences.map(function(s){return s.en}))">🔊 오늘의 세 문장 듣기</button>
+      <a class="u-btn" style="text-decoration:none" href="2026_12_10_cayman_islands_kings_of_convenience.html">📖 수업 카드</a>
+      <a class="u-btn" id="u-yt" style="text-decoration:none" target="_blank" rel="noopener" href="#">▶ Kings of Convenience 공식 뮤직비디오</a>
+    </div>
+  </div>
+  <button class="flash-launch" id="flash-launch" onclick="go('flash')">
+    <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m7 6 14-3 3 5M5 10l16-3"/><rect x="6" y="11" width="21" height="16" rx="3"/><path d="M11 17h10m-10 4h6"/></svg>
+    <span><strong>플래시카드 복습</strong><small id="flash-launch-count"></small></span><span class="launch-arrow" aria-hidden="true">→</span></button>
+  <div class="goal">
+    <div class="g-top"><span>오늘의 목표 <b id="g-val">0 / 50 XP</b></span><span id="g-msg">시작해 봐요!</span></div>
+    <div class="bar"><i id="g-bar" style="width:0%"></i></div>
+  </div>
+  <div class="path" id="path"></div>
+  <nav class="bottom-nav" aria-label="Quest 메뉴"><button class="on" aria-current="page" onclick="go('path')"><span aria-hidden="true">🗺️</span>학습</button><button onclick="startPractice()"><span aria-hidden="true">💪</span>연습</button><button onclick="go('flash')"><span aria-hidden="true">▤</span>플래시카드</button><button onclick="go('profile')"><span aria-hidden="true">🏅</span>내 기록</button></nav>
+</div>
+
+<section id="scr-flash" class="screen" aria-labelledby="fc-title">
+  <div class="fc-main">
+    <div class="fc-top"><h1 id="fc-title">플래시카드 복습</h1><span class="fc-total" id="fc-total"></span></div>
+    <p class="fc-song" id="fc-song"></p>
+    <div class="fc-filter" role="group" aria-label="카드 묶음">
+      <button data-deck="mission">미션 문장</button><button data-deck="work">실무 회화</button>
+      <button data-deck="word">어휘</button><button data-deck="again">다시 볼 카드</button>
+    </div>
+    <div class="fc-switch" role="group" aria-label="복습 방향">
+      <button data-direction="en">영어 → 한국어</button><button data-direction="ko">한국어 → 영어</button>
+    </div>
+    <div id="fc-study">
+      <div class="fc-meta"><span id="fc-deck-name"></span><span id="fc-position"></span></div>
+      <progress id="fc-progress" class="fc-progress" aria-label="이번 묶음에서 복습한 카드"></progress>
+      <button id="fc-card" class="fc-card" type="button">
+        <span id="fc-label" class="fc-label"></span>
+        <span id="fc-word" class="fc-word"></span>
+        <span id="fc-tip" class="fc-tip" hidden></span>
+        <span id="fc-flip" class="fc-flip"></span>
+      </button>
+      <div class="fc-actions" id="fc-grade" hidden>
+        <button id="fc-again" class="fc-action retry">↺ 다시 볼래요</button>
+        <button id="fc-known" class="fc-action primary">✓ 기억해요</button>
+      </div>
+      <button id="fc-audio" class="fc-audio">♪ 영어 듣기</button>
+    </div>
+    <div id="fc-end" class="fc-end" hidden>
+      <h2 id="fc-heading" tabindex="-1"></h2><p id="fc-message"></p>
+      <div class="fc-actions"><button id="fc-retry" class="fc-action primary">다시 볼 카드 연습</button>
+      <button id="fc-restart" class="fc-action"></button></div>
+    </div>
+    <p class="fc-status" id="fc-status" aria-live="polite"></p>
+    <p class="fc-status" id="fc-storage" role="status" hidden>이 브라우저에서는 복습 기록이 현재 창에만 남습니다.</p>
+  </div>
+  <nav class="bottom-nav" aria-label="Quest 메뉴"><button onclick="go('path')"><span aria-hidden="true">🗺️</span>학습</button><button onclick="startPractice()"><span aria-hidden="true">💪</span>연습</button><button class="on" aria-current="page" onclick="go('flash')"><span aria-hidden="true">▤</span>플래시카드</button><button onclick="go('profile')"><span aria-hidden="true">🏅</span>내 기록</button></nav>
+</section>
+
+<!-- ================= 레슨 화면 ================= -->
+<div id="scr-lesson" class="screen">
+  <div class="lesson-top">
+    <button class="x" onclick="quitLesson()">✕</button>
+    <div class="bar green"><i id="l-bar" style="width:0%"></i></div>
+    <div class="hearts" id="l-hearts">❤️ 5</div>
+  </div>
+  <div class="ex" id="ex"></div>
+  <div class="feedback" id="feedback">
+    <h3 id="fb-title" role="status"></h3>
+    <p id="fb-text"></p>
+    <div class="tip" id="fb-tip"></div>
+    <button class="btn" id="btn-next" onclick="nextExercise()">계속하기</button>
+  </div>
+</div>
+
+<!-- ================= 결과 화면 ================= -->
+<div id="scr-result" class="screen">
+  <div class="center">
+    <div class="big" id="r-emoji">🎉</div>
+    <h1 id="r-title">레슨 완료!</h1>
+    <p id="r-sub"></p>
+    <div class="result-cards">
+      <div class="rc y">획득 XP<div id="r-xp">+0</div></div>
+      <div class="rc g">정확도<div id="r-acc">0%</div></div>
+      <div class="rc b">연속 학습<div id="r-streak">0일</div></div>
+    </div>
+    <button class="btn" onclick="go('path')">계속하기</button>
+    <button class="btn white" style="margin-top:10px" id="r-retry" onclick="retryLesson()">다시 풀기</button>
+  </div>
+</div>
+
+<!-- ================= 프로필 화면 ================= -->
+<div id="scr-profile" class="screen">
+  <div class="topbar">
+    <div class="stat streak">🔥 <span id="p-streak">0</span><small>일</small></div>
+    <div class="stat lv">🏅 <span id="p-level">Lv.1</span></div>
+    <div class="stat xp">⚡ <span id="p-xp">0</span><small>XP</small></div>
+  </div>
+  <div class="profile" id="profile"></div>
+  <nav class="bottom-nav" aria-label="Quest 메뉴"><button onclick="go('path')"><span aria-hidden="true">🗺️</span>학습</button><button onclick="startPractice()"><span aria-hidden="true">💪</span>연습</button><button onclick="go('flash')"><span aria-hidden="true">▤</span>플래시카드</button><button class="on" aria-current="page" onclick="go('profile')"><span aria-hidden="true">🏅</span>내 기록</button></nav>
+</div>
+
+<!-- ================= 모달 ================= -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="big" id="m-emoji">🏅</div>
+    <h2 id="m-title"></h2>
+    <p id="m-text"></p>
+    <button class="btn" id="m-btn" onclick="closeModal()">좋아요!</button>
+    <button class="btn white" id="m-btn2" style="display:none" onclick="closeModal(true)">그만하기</button>
+  </div>
+</div>
+
+</div>
+
+<script>
+/* =====================================================================
+   1. 학습 데이터  — 다른 곡으로 바꿀 때 이 블록만 교체
+   ===================================================================== */
+var LESSON_DATA = {
+  "song": {
+    "id": "2026_12_10_cayman_islands",
+    "title": "Cayman Islands",
+    "artist": "Kings of Convenience",
+    "year": 2004,
+    "date": "2026.12.10 (목)",
+    "icon": "🚲",
+    "tagline": "외모 묘사 · 빙빙 도는 길 · 예상보다 명확한 순간"
+  },
+  "sentences": [
+    {
+      "id": "s1",
+      "en": "There's a bearded man.",
+      "ko": "수염을 기른 남자가 있어요.",
+      "tip": "bearded는 ‘수염을 기른’이라는 형용사예요.",
+      "orderHint": "There is의 축약형 → 관사 → 수염을 기른 → 남자"
+    },
+    {
+      "id": "s2",
+      "en": "They all go in circles.",
+      "ko": "그것들은 모두 빙빙 돌아요.",
+      "tip": "이 문장에서 They는 앞에 나온 운하들을 가리켜요.",
+      "orderHint": "주어 → 모두 → 움직이다 → 원을 그리며"
+    },
+    {
+      "id": "s3",
+      "en": "I never thought it would be this clear.",
+      "ko": "이렇게 명확할 줄은 몰랐어요.",
+      "tip": "this clear의 this는 ‘이 정도로’라는 뜻이에요.",
+      "orderHint": "주어 + 예상하지 못했다 → it + would be → 이 정도로 명확한"
+    }
+  ],
+  "examples": [
+    {
+      "id": "e1",
+      "en": "There's a man with a beard by the canal.",
+      "ko": "운하 옆에 수염을 기른 남자가 있어요.",
+      "tip": "with a beard로 외모를 묘사할 수 있어요.",
+      "orderHint": "There is → 남자 → 수염이 있다는 묘사 → 장소",
+      "g": 1
+    },
+    {
+      "id": "e2",
+      "en": "There's a driver in a blue jacket outside.",
+      "ko": "밖에 파란 재킷을 입은 기사님이 있어요.",
+      "tip": "in a blue jacket은 옷차림을 나타내요.",
+      "orderHint": "There is → 기사 → 옷차림 → 밖에",
+      "g": 1
+    },
+    {
+      "id": "e3",
+      "en": "There's a visitor waiting at the front desk.",
+      "ko": "안내 데스크에 방문객 한 분이 기다리고 있어요.",
+      "tip": "waiting 이하가 방문객을 설명해요.",
+      "orderHint": "There is → 방문객 → 기다리는 중 → 장소",
+      "g": 1
+    },
+    {
+      "id": "e4",
+      "en": "The kids are riding their bikes in circles.",
+      "ko": "아이들이 자전거를 타고 빙빙 돌고 있어요.",
+      "tip": "in circles는 어떤 경로로 움직이는지 설명해요.",
+      "orderHint": "아이들 → 자전거를 타는 중 → 원을 그리며",
+      "g": 2
+    },
+    {
+      "id": "e5",
+      "en": "We're going in circles on this delivery issue.",
+      "ko": "이 납품 문제를 두고 같은 얘기만 반복하고 있어요.",
+      "tip": "go in circles는 진전이 없을 때도 써요.",
+      "orderHint": "We are → 제자리만 맴돌다 → on + 문제",
+      "g": 2
+    },
+    {
+      "id": "e6",
+      "en": "Let's try a different route and stop going in circles.",
+      "ko": "다른 길로 가서 그만 빙빙 돌아요.",
+      "tip": "route는 이동 경로를 뜻해요.",
+      "orderHint": "Let’s → 다른 경로 시도 → and → 빙빙 돌기 중단",
+      "g": 2
+    },
+    {
+      "id": "e7",
+      "en": "I never thought the instructions would be this clear.",
+      "ko": "설명이 이렇게 명확할 줄은 몰랐어요.",
+      "tip": "thought 뒤에는 설명을 나타내는 주어와 would가 와요.",
+      "orderHint": "예상하지 못했다 → 안내 + would be → 이 정도로 명확한",
+      "g": 3
+    },
+    {
+      "id": "e8",
+      "en": "I didn't think the new route would be faster.",
+      "ko": "새 경로가 더 빠를 줄은 몰랐어요.",
+      "tip": "didn’t think 뒤에 예상과 달랐던 내용을 이어 말해요.",
+      "orderHint": "예상하지 못했다 → 새 경로 + would be → 더 빠른",
+      "g": 3
+    },
+    {
+      "id": "e9",
+      "en": "I didn't expect it to be this simple.",
+      "ko": "이렇게 간단할 줄은 몰랐어요.",
+      "tip": "expect + it + to be 구조를 써요.",
+      "orderHint": "예상하지 못했다 → it → to be → 이 정도로 간단한",
+      "g": 3
+    }
+  ],
+  "challenges": [
+    {
+      "id": "l2c1",
+      "lesson": "L2",
+      "en": "There's a man with a beard sitting near the water.",
+      "ko": "물가 근처에 앉아 있는 수염 난 남자가 있어요.",
+      "tip": "There is → 남자 → 수염 묘사 → 앉은 위치",
+      "orderHint": "There is → 남자 → 수염 묘사 → 앉은 위치"
+    },
+    {
+      "id": "l2c2",
+      "lesson": "L2",
+      "en": "There was a woman in a red coat by the bridge.",
+      "ko": "다리 옆에 빨간 코트를 입은 여성이 있었어요.",
+      "tip": "There was → 여성 → 옷차림 → 다리 옆",
+      "orderHint": "There was → 여성 → 옷차림 → 다리 옆"
+    },
+    {
+      "id": "l3c1",
+      "lesson": "L3",
+      "en": "We went around in circles trying to find the entrance.",
+      "ko": "입구를 찾느라 몇 번이나 빙빙 돌았어요.",
+      "tip": "주어 + 과거 이동 → 원을 그리며 → 찾으려는 대상",
+      "orderHint": "주어 + 과거 이동 → 원을 그리며 → 찾으려는 대상"
+    },
+    {
+      "id": "l3c2",
+      "lesson": "L3",
+      "en": "We kept going in circles until someone suggested a new route.",
+      "ko": "누군가 새 경로를 제안할 때까지 계속 빙빙 돌았어요.",
+      "tip": "kept + 동사-ing → until + 변화가 생긴 순간",
+      "orderHint": "kept + 동사-ing → until + 변화가 생긴 순간"
+    },
+    {
+      "id": "l4c1",
+      "lesson": "L4",
+      "en": "I never thought that one small change would make things this clear.",
+      "ko": "작은 변화 하나가 이렇게까지 명확하게 해 줄 줄은 몰랐어요.",
+      "tip": "예상하지 못했다 → 변화 + would make → 결과와 정도",
+      "orderHint": "예상하지 못했다 → 변화 + would make → 결과와 정도"
+    },
+    {
+      "id": "l4c2",
+      "lesson": "L4",
+      "en": "I didn't expect the harbor to look this peaceful in the morning.",
+      "ko": "아침에 항구가 이렇게 평온해 보일 줄은 몰랐어요.",
+      "tip": "didn’t expect → 항구 → to look → 정도와 시간",
+      "orderHint": "didn’t expect → 항구 → to look → 정도와 시간"
+    },
+    {
+      "id": "l5c1",
+      "lesson": "L5",
+      "en": "There's a visitor with a green badge waiting by the entrance.",
+      "ko": "입구 옆에 초록색 출입증을 단 방문객이 기다리고 있어요.",
+      "tip": "There is → 방문객과 특징 → 기다리는 장소",
+      "orderHint": "There is → 방문객과 특징 → 기다리는 장소"
+    },
+    {
+      "id": "l5c2",
+      "lesson": "L5",
+      "en": "Could you tell me which route the driver is taking?",
+      "ko": "기사님이 어느 경로로 오시는지 알려 주시겠어요?",
+      "tip": "Could you tell me → which + 경로 → 주어와 동사",
+      "orderHint": "Could you tell me → which + 경로 → 주어와 동사"
+    },
+    {
+      "id": "l5c3",
+      "lesson": "L5",
+      "en": "We're going in circles, so let's decide who checks the labels.",
+      "ko": "같은 말만 반복하고 있으니 누가 라벨을 확인할지 정해요.",
+      "tip": "제자리인 상황 → so + 결정 제안 → who + 할 일",
+      "orderHint": "제자리인 상황 → so + 결정 제안 → who + 할 일"
+    },
+    {
+      "id": "l5c4",
+      "lesson": "L5",
+      "en": "I never thought the new checklist would be this useful.",
+      "ko": "새 점검표가 이렇게 유용할 줄은 몰랐어요.",
+      "tip": "예상하지 못했다 → 점검표 + would be → 이 정도로 유용한",
+      "orderHint": "예상하지 못했다 → 점검표 + would be → 이 정도로 유용한"
+    },
+    {
+      "id": "l5c5",
+      "lesson": "L5",
+      "en": "Please hold on to the receipt until we finish the handover.",
+      "ko": "인수인계가 끝날 때까지 영수증을 가지고 계세요.",
+      "tip": "Please → 계속 가지고 있기 → until + 마치는 시점",
+      "orderHint": "Please → 계속 가지고 있기 → until + 마치는 시점"
+    },
+    {
+      "id": "l5c6",
+      "lesson": "L5",
+      "en": "The driver came all the way from Busan for the pickup.",
+      "ko": "기사님은 수거하러 부산에서부터 먼 길을 오셨어요.",
+      "tip": "기사님 + 왔다 → 먼 출발지 → 수거 목적",
+      "orderHint": "기사님 + 왔다 → 먼 출발지 → 수거 목적"
+    },
+    {
+      "id": "l5c7",
+      "lesson": "L5",
+      "en": "There's a sign with a blue arrow near the loading dock.",
+      "ko": "상하차장 근처에 파란 화살표가 있는 표지판이 있어요.",
+      "tip": "There is → 표지판 → 화살표 묘사 → 위치",
+      "orderHint": "There is → 표지판 → 화살표 묘사 → 위치"
+    },
+    {
+      "id": "l5c8",
+      "lesson": "L5",
+      "en": "I didn't think the entrance would be this easy to find.",
+      "ko": "입구가 이렇게 찾기 쉬울 줄은 몰랐어요.",
+      "tip": "didn’t think → 입구 + would be → 찾기 쉬운 정도",
+      "orderHint": "didn’t think → 입구 + would be → 찾기 쉬운 정도"
+    },
+    {
+      "id": "l6c1",
+      "lesson": "L6",
+      "en": "If we'd followed the signs, we wouldn't have gone around in circles.",
+      "ko": "표지판을 따라갔다면 빙빙 돌지 않았을 거예요.",
+      "tip": "If + 과거완료 → would not have + 과거분사",
+      "orderHint": "If + 과거완료 → would not have + 과거분사"
+    },
+    {
+      "id": "l6c2",
+      "lesson": "L6",
+      "en": "It wasn't until we crossed the bridge that the route became clear.",
+      "ko": "다리를 건너고 나서야 경로가 명확해졌어요.",
+      "tip": "It wasn’t until + 시점 → that + 뒤늦게 생긴 변화",
+      "orderHint": "It wasn’t until + 시점 → that + 뒤늦게 생긴 변화"
+    },
+    {
+      "id": "l6c3",
+      "lesson": "L6",
+      "en": "What surprised me was how clearly the instructions explained each step.",
+      "ko": "안내문이 각 단계를 얼마나 명확하게 설명했는지 놀라웠어요.",
+      "tip": "What + 놀란 점 → was → how + 부사 + 주어와 동사",
+      "orderHint": "What + 놀란 점 → was → how + 부사 + 주어와 동사"
+    },
+    {
+      "id": "l6c4",
+      "lesson": "L6",
+      "en": "The longer we discussed the issue, the more we seemed to go in circles.",
+      "ko": "그 문제를 오래 논의할수록 더 제자리만 도는 것 같았어요.",
+      "tip": "The longer → the more → 반복하는 모습",
+      "orderHint": "The longer → the more → 반복하는 모습"
+    },
+    {
+      "id": "l6c5",
+      "lesson": "L6",
+      "en": "Could you explain why the signs seemed unclear from the main road?",
+      "ko": "큰길에서 보면 표지판이 왜 명확하지 않았는지 설명해 주시겠어요?",
+      "tip": "Could you explain → why + 표지판과 상태 → 보는 위치",
+      "orderHint": "Could you explain → why + 표지판과 상태 → 보는 위치"
+    },
+    {
+      "id": "l6c6",
+      "lesson": "L6",
+      "en": "Having rented the bikes, we followed the canal into town.",
+      "ko": "자전거를 빌린 뒤 운하를 따라 마을로 갔어요.",
+      "tip": "Having + 과거분사 → 뒤이어 한 이동",
+      "orderHint": "Having + 과거분사 → 뒤이어 한 이동"
+    },
+    {
+      "id": "l6c7",
+      "lesson": "L6",
+      "en": "Had I known the instructions were this clear, I wouldn't have called.",
+      "ko": "설명이 이렇게 명확한 줄 알았다면 전화하지 않았을 거예요.",
+      "tip": "Had + 주어 + 과거분사 → would not have + 결과",
+      "orderHint": "Had + 주어 + 과거분사 → would not have + 결과"
+    },
+    {
+      "id": "l6c8",
+      "lesson": "L6",
+      "en": "Even if the path looks familiar, let's check where it actually leads.",
+      "ko": "익숙해 보이는 길이라도 실제로 어디로 이어지는지 확인해요.",
+      "tip": "Even if + 겉으로 보이는 상황 → Let’s check → where + 경로",
+      "orderHint": "Even if + 겉으로 보이는 상황 → Let’s check → where + 경로"
+    },
+    {
+      "id": "l6c9",
+      "lesson": "L6",
+      "en": "I'd rather pause and check the map than keep going around in circles.",
+      "ko": "계속 빙빙 도는 것보다 멈춰서 지도를 확인하고 싶어요.",
+      "tip": "I’d rather + 선호 행동 → than + 피하려는 행동",
+      "orderHint": "I’d rather + 선호 행동 → than + 피하려는 행동"
+    },
+    {
+      "id": "l6c10",
+      "lesson": "L6",
+      "en": "Only after we saw the canal did we realize how far we had come.",
+      "ko": "운하를 보고 나서야 우리가 얼마나 멀리 왔는지 깨달았어요.",
+      "tip": "Only after + 시점 → did + 주어와 동사 → how far + 온 거리",
+      "orderHint": "Only after + 시점 → did + 주어와 동사 → how far + 온 거리"
+    }
+  ],
+  "vocab": [
+    {
+      "en": "beard",
+      "ko": "턱수염",
+      "pron": "비어드"
+    },
+    {
+      "en": "bearded",
+      "ko": "수염을 기른",
+      "pron": "비어디드"
+    },
+    {
+      "en": "canoe",
+      "ko": "카누",
+      "pron": "커누"
+    },
+    {
+      "en": "circle",
+      "ko": "원",
+      "pron": "서클"
+    },
+    {
+      "en": "clear",
+      "ko": "명확한",
+      "pron": "클리어"
+    },
+    {
+      "en": "route",
+      "ko": "경로",
+      "pron": "루트"
+    },
+    {
+      "en": "alleyway",
+      "ko": "골목길",
+      "pron": "앨리웨이"
+    },
+    {
+      "en": "canal",
+      "ko": "운하",
+      "pron": "커낼"
+    },
+    {
+      "en": "paddle",
+      "ko": "노를 젓다",
+      "pron": "패들"
+    },
+    {
+      "en": "pedal",
+      "ko": "페달을 밟다",
+      "pron": "페들"
+    },
+    {
+      "en": "hold on to",
+      "ko": "꽉 붙잡다",
+      "pron": "홀드 온 투"
+    },
+    {
+      "en": "in circles",
+      "ko": "빙빙 돌아",
+      "pron": "인 서클즈"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "L1",
+      "icon": "🔤",
+      "name": "단어 워밍업",
+      "desc": "오늘의 핵심 어휘 12개",
+      "build": "vocab"
+    },
+    {
+      "id": "L2",
+      "icon": "🤝",
+      "name": "문장 ① 사람의 모습",
+      "desc": "6문제 · 단어 배열과 듣기",
+      "build": "group",
+      "g": 1
+    },
+    {
+      "id": "L3",
+      "icon": "📍",
+      "name": "문장 ② 빙빙 돌기",
+      "desc": "6문제 · 단어 배열과 듣기",
+      "build": "group",
+      "g": 2
+    },
+    {
+      "id": "L4",
+      "icon": "🕑",
+      "name": "문장 ③ 예상과 달랐던 결과",
+      "desc": "6문제 · 단어 배열과 듣기",
+      "build": "group",
+      "g": 3
+    },
+    {
+      "id": "L5",
+      "icon": "💼",
+      "name": "고양센터 실무 회화",
+      "desc": "방문객 안내 · 납품 경로 · 인수인계 8문제",
+      "build": "business"
+    },
+    {
+      "id": "L6",
+      "icon": "👑",
+      "name": "보스 스테이지",
+      "desc": "조건절 · 간접 질문 · 일정 조율 10문제",
+      "build": "boss",
+      "boss": true
+    }
+  ]
+};
+
+/* 레벨 정의 */
+var LEVELS = [
+  { xp:0,    name:"새싹",        icon:"🌱" },
+  { xp:60,   name:"리스너",      icon:"🎧" },
+  { xp:150,  name:"토커",        icon:"🗣️" },
+  { xp:280,  name:"커뮤니케이터", icon:"🤝" },
+  { xp:450,  name:"팝스 마스터",  icon:"🎤" },
+  { xp:700,  name:"레전드",      icon:"👑" }
+];
+var BADGES = [
+  { id:"first",   icon:"🎯", name:"첫 걸음",    desc:"첫 레슨 완료" },
+  { id:"perfect", icon:"💎", name:"퍼펙트",     desc:"실수 없이 레슨 완료" },
+  { id:"boss",    icon:"👑", name:"보스 클리어", desc:"보스 스테이지 통과" },
+  { id:"streak3", icon:"🔥", name:"3일 연속",   desc:"3일 연속 학습" },
+  { id:"xp300",   icon:"⚡", name:"300 XP",     desc:"누적 300 XP 달성" },
+  { id:"speaker", icon:"🎙️", name:"스피커",     desc:"말하기 문제 5개 완료" }
+];
+var DAILY_GOAL = 50;
+var SAVE_KEY = 'gmp_quest_v1';
+
+/* =====================================================================
+   2. 저장소
+   ===================================================================== */
+var __mem = null;
+function load(){
+  var d = null;
+  try { var raw = localStorage.getItem(SAVE_KEY); if(raw) d = JSON.parse(raw); } catch(e){}
+  if(!d) d = __mem || { xp:0, streak:0, bestStreak:0, lastDay:"", daily:{}, badges:{}, spoken:0, songs:{} };
+  if(!d.songs) d.songs = {};
+  if(!d.songs[LESSON_DATA.song.id]) d.songs[LESSON_DATA.song.id] = { done:{}, xp:0 };
+  return d;
+}
+function save(d){ __mem = d; try { localStorage.setItem(SAVE_KEY, JSON.stringify(d)); } catch(e){} }
+function today(){ var t=new Date(); return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); }
+function yesterday(){ var t=new Date(); t.setDate(t.getDate()-1); return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); }
+function levelOf(xp){ var lv=0; for(var i=0;i<LEVELS.length;i++){ if(xp>=LEVELS[i].xp) lv=i; } return lv; }
+function songProg(d){ return d.songs[LESSON_DATA.song.id]; }
+
+/* =====================================================================
+   3. 유틸
+   ===================================================================== */
+function norm(s){ return String(s).toLowerCase().replace(/[’'".,!?;:\-—–]/g,'').replace(/\s+/g,' ').trim(); }
+function words(en){ return en.replace(/[.,!?;:]+$/,'').split(' '); }
+function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+function pick(a,n,exclude){ var pool=a.filter(function(x){ return !exclude || exclude.indexOf(x)<0; }); return shuffle(pool).slice(0,n); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function allSentences(){
+  return LESSON_DATA.sentences.concat(LESSON_DATA.examples, LESSON_DATA.challenges || []);
+}
+function distractorWords(sent, n){
+  var seen = new Set(words(sent.en).map(norm));
+  var pool = (sent.decoys || []).concat(shuffle(allSentences().flatMap(function(s){ return words(s.en); })));
+  return pool.filter(function(word){
+    var key = norm(word);
+    if(key.length<2 || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).slice(0,n);
+}
+
+/* =====================================================================
+   4. 문제 생성기
+   ===================================================================== */
+function exChoiceKo2En(sent, pool){ // 뜻 보고 영어 고르기
+  var wrong = pick(pool.filter(function(s){ return s!==sent; }), 3).map(function(s){ return s.en; });
+  var opts = shuffle([sent.en].concat(wrong));
+  return { type:'choice', title:'영어로 맞게 옮긴 것은?', text:sent.ko, options:opts, answer:opts.indexOf(sent.en), tip:sent.tip, en:sent.en };
+}
+function exTiles(sent){ // 단어 타일로 문장 만들기
+  return exWordOrder(sent, false);
+}
+function exListen(sent){ // 듣고 타일 배열
+  return exWordOrder(sent, true);
+}
+function exWordOrder(sent, listen){
+  var w = words(sent.en);
+  var extra = distractorWords(sent, w.length>=9 ? 4 : 3);
+  return {
+    type: listen ? 'listen' : 'tiles',
+    title: listen ? '들리는 대로 문장을 만들어 보세요' : '이 문장을 영어로 만들어 보세요',
+    text:sent.ko, tiles:shuffle(w.concat(extra)), en:sent.en, ko:sent.ko, answerWords:w, tip:sent.tip,
+    alternatives:listen ? [] : sent.alternatives, orderHint:sent.orderHint
+  };
+}
+function exBlank(sent){ // 빈칸 (칩 선택)
+  var w = words(sent.en);
+  var cand = w.map(function(x,i){ return i; }).filter(function(i){ return norm(w[i]).length>2 && !/^(the|and|for|that|this|with|were|you|we)$/.test(norm(w[i])); });
+  var bi = cand.length ? cand[Math.floor(Math.random()*cand.length)] : 0;
+  var ans = w[bi];
+  var vocabPool = LESSON_DATA.vocab.map(function(v){ return v.en; }).filter(function(v){ return v.indexOf(' ')<0 && norm(v)!==norm(ans); });
+  var others = distractorWords(sent, 6).filter(function(x){ return norm(x)!==norm(ans); });
+  var wrong = Array.from(new Map(vocabPool.concat(others).map(function(word){ return [norm(word),word]; })).values());
+  var chips = shuffle([ans].concat(pick(wrong, 3)));
+  return { type:'blank', title:'빈칸에 알맞은 말은?', wordsArr:w, blankIdx:bi, chips:chips, answer:ans, ko:sent.ko, en:sent.en, tip:sent.tip };
+}
+function exType(sent){ // 타이핑 번역
+  return { type:'type', title:'영어로 써 보세요', text:sent.ko, en:sent.en, tip:sent.tip, alternatives:sent.alternatives };
+}
+function exDictation(sent){ // 듣고 받아쓰기
+  return { type:'type', title:'들리는 대로 써 보세요', dictation:true, en:sent.en, ko:sent.ko, tip:sent.tip };
+}
+function exMatch(vocab){ // 짝 맞추기
+  var pairs = pick(vocab, 5);
+  return { type:'match', title:'짝을 맞춰 보세요', pairs:pairs, tip:'단어는 짝으로 외우면 오래 남아요. 소리도 함께 들어 보세요.' };
+}
+function exVocabChoice(v, vocab){
+  var wrong = pick(vocab.filter(function(x){ return x!==v; }), 3).map(function(x){ return x.ko; });
+  var opts = shuffle([v.ko].concat(wrong));
+  return { type:'choice', title:'이 단어의 뜻은?', text:v.en, speak:v.en, options:opts, answer:opts.indexOf(v.ko), tip:v.en+' → '+v.pron, en:v.en };
+}
+function exSpeak(sent){
+  return { type:'speak', title:'따라 말해 보세요', en:sent.en, ko:sent.ko, tip:sent.tip };
+}
+
+function buildLesson(L){
+  var S = LESSON_DATA.sentences, E = LESSON_DATA.examples, V = LESSON_DATA.vocab, all = allSentences();
+  var challenge = (LESSON_DATA.challenges || []).filter(function(s){ return s.lesson===L.id; });
+  if(L.build==='vocab'){
+    var vs = shuffle(V);
+    return vs.slice(5).map(function(v){ return exVocabChoice(v,V); }).concat(exMatch(vs.slice(0,5)));
+  }
+  if(L.build==='group'){
+    var group = E.filter(function(e){ return e.g===L.g; });
+    var kinds = [exTiles, exChoiceKo2En, exTiles, exBlank];
+    var basics = [S[L.g-1]].concat(group).map(function(s,i){ return kinds[i%kinds.length](s,all); });
+    return basics.concat(challenge.map(function(s,i){ return i%2===0 ? exListen(s) : exTiles(s); }));
+  }
+  if(L.build==='business'){
+    return arrangeExercises(challenge.length ? challenge : E, [exTiles,exTiles,exListen,exBlank,exTiles,exListen]);
+  }
+  if(L.build==='boss'){
+    var pool = challenge.length ? challenge : all.slice(0,12);
+    return arrangeExercises(pool, [exListen,exType,exTiles,exTiles,exDictation,exTiles,exListen,exSpeak,exTiles,exTiles]);
+  }
+  return arrangeExercises(pick(all,8), [exTiles,exListen,exTiles,exBlank,exTiles,exType,exTiles,exSpeak]);
+}
+function arrangeExercises(pool, kinds){
+  return shuffle(pool).map(function(s,i){ return kinds[i%kinds.length](s); });
+}
+
+/* =====================================================================
+   5. 음성 (안드로이드 호환)
+   ===================================================================== */
+var synth = window.speechSynthesis || null;
+var __voice = null, __voiceTried = 0;
+function pickVoice(){
+  if(!synth) return null;
+  var vs = synth.getVoices(); if(!vs || !vs.length) return null;
+  var en = vs.filter(function(v){ return (v.lang||'').replace('_','-').toLowerCase().indexOf('en')===0; });
+  if(!en.length) return null;
+  var us = en.filter(function(v){ return /en[-_]us/i.test(v.lang); });
+  var pool = us.length ? us : en;
+  var fem = ['samantha','victoria','allison','ava','zira','aria','jenny','joanna','salli','kendra','google us english','karen','moira','tessa','female','zoe'];
+  var f = pool.filter(function(v){ var n=(v.name||'').toLowerCase(); return fem.some(function(x){ return n.indexOf(x)>=0; }); });
+  return f[0] || pool[0];
+}
+function ensureVoice(){ if(!__voice) __voice = pickVoice(); return __voice; }
+if(synth){ synth.onvoiceschanged = function(){ __voice = pickVoice(); checkVoiceBanner(); }; setTimeout(function(){ ensureVoice(); checkVoiceBanner(); }, 400); }
+function checkVoiceBanner(){
+  var b = document.getElementById('vbanner'); if(!b) return;
+  if(!synth){ b.style.display='block'; b.textContent='이 브라우저는 음성 재생을 지원하지 않아요. 듣기 문제는 문장을 보여 드릴게요.'; return; }
+  var vs = synth.getVoices(); if(!vs.length) return;
+  if(!ensureVoice()){ b.style.display='block'; b.innerHTML='📢 기기에 <b>영어 음성</b>이 없어요. 안드로이드: 설정 → 일반 → 텍스트 음성 변환(TTS) → Google 음성 → 영어(미국) 설치. 듣기 문제는 문장을 보여 드릴게요.'; }
+}
+var __speakToken = 0;
+function speak(text, rate, onend){
+  if(!synth){ if(onend) onend(); return; }
+  var tok = ++__speakToken;
+  try { synth.cancel(); } catch(e){}
+  setTimeout(function(){
+    if(tok!==__speakToken) return;
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang='en-US'; u.rate=rate||0.95; u.pitch=1;
+    var v = ensureVoice(); if(v) u.voice=v;
+    var ended=false; function fin(){ if(!ended){ ended=true; if(onend) onend(); } }
+    u.onend=fin; u.onerror=fin;
+    synth.speak(u);
+    setTimeout(fin, 1500 + text.length*120);
+  }, 80);
+}
+var sequenceId = 0;
+function speakSeq(list){
+  var token = ++sequenceId;
+  function next(index){
+    if(token !== sequenceId || index >= list.length) return;
+    speak(list[index], 0.95, function(){ setTimeout(function(){ next(index + 1); }, 350); });
+  }
+  next(0);
+}
+function stopSpeak(){
+  sequenceId++;
+  __speakToken++;
+  if(synth) try { synth.cancel(); } catch(e){}
+}
+function spkBtn(text, cls, label, rate){
+  return '<button class="spk '+(cls||'')+'" onclick="speakBtn(this,\''+esc(text).replace(/'/g,'\\\'')+'\','+(rate||0.95)+')">'+(label||'🔊')+'</button>';
+}
+function speakBtn(btn, text, rate){ btn.classList.add('playing'); speak(text, rate, function(){ btn.classList.remove('playing'); }); }
+
+/* =====================================================================
+   6. 화면 전환 / 경로
+   ===================================================================== */
+function go(id){
+  stopSpeak();
+  document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+  document.getElementById('scr-'+id).classList.add('active');
+  window.scrollTo(0,0);
+  if(id==='flash') FlashReview.open();
+  if(id==='flash' || location.hash==='#flashcards') {
+    try { history.replaceState(null,'',id==='flash' ? '#flashcards' : location.pathname + location.search); } catch {}
+  }
+  if(id==='path') renderPath();
+  if(id==='profile') renderProfile();
+}
+function renderStats(){
+  var d = load(); var lv = levelOf(d.xp);
+  ['st','p'].forEach(function(p){
+    var a=document.getElementById(p+'-streak'), b=document.getElementById(p+'-level'), c=document.getElementById(p+'-xp');
+    if(a) a.textContent=d.streak; if(b) b.textContent='Lv.'+(lv+1); if(c) c.textContent=d.xp;
+  });
+  var dx = d.daily[today()]||0;
+  document.getElementById('g-val').textContent = Math.min(dx,DAILY_GOAL)+' / '+DAILY_GOAL+' XP';
+  document.getElementById('g-bar').style.width = Math.min(100, dx/DAILY_GOAL*100)+'%';
+  document.getElementById('g-msg').textContent = dx>=DAILY_GOAL ? '🎉 오늘 목표 달성!' : (dx>0 ? '조금만 더!' : '시작해 봐요!');
+}
+function renderHeader(){
+  document.getElementById('flash-launch-count').textContent = '미션 ' + LESSON_DATA.sentences.length + '장 · 실무 ' + LESSON_DATA.examples.length + '장 · 어휘 ' + LESSON_DATA.vocab.length + '장';
+  var s = LESSON_DATA.song;
+  document.title = 'GMP Quest · '+s.title+' — '+s.artist;
+  document.getElementById('u-tag').textContent = 'Good Morning Pops · '+(s.date||'');
+  document.getElementById('u-title').textContent = s.title;
+  document.getElementById('u-sub').textContent = s.artist+(s.year?' · '+s.year:'')+(s.tagline?' · '+s.tagline:'');
+  document.getElementById('u-yt').href = "https://www.youtube.com/watch?v=c-ppARtcQfo";
+}
+function renderPath(){
+  renderHeader(); renderStats();
+  var d = load(), prog = songProg(d);
+  var html = '';
+  var firstActive = true;
+  LESSON_DATA.lessons.forEach(function(L, i){
+    var done = !!prog.done[L.id];
+    var unlocked = i===0 || !!prog.done[LESSON_DATA.lessons[i-1].id];
+    var state = done ? 'done' : (unlocked ? 'active' : 'locked');
+    var side = ['','left','right','','right','left'][i%6];
+    var crown = done && prog.done[L.id].crown ? '<span class="crown">👑</span>' : '';
+    var lock = state==='locked' ? '<span class="lock">🔒</span>' : '';
+    var bubble = (state==='active' && firstActive) ? '<div class="start-bubble">'+(i===0?'여기서 시작!':'다음 레슨')+'</div>' : '';
+    if(state==='active') firstActive=false;
+    var best = done ? '최고 '+prog.done[L.id].best+'%' : (unlocked ? '도전하기' : '잠김');
+    html += '<div class="node-wrap '+side+'"><div style="position:relative">'+bubble+
+      '<button class="node '+state+(L.boss?' boss':'')+'" '+(state==='locked'?'onclick="lockedMsg()"':'onclick="startLesson('+i+')"')+'>'+L.icon+crown+lock+'</button>'+
+      '<div class="node-label"><b>'+L.name+'</b>'+L.desc+'<br><span style="color:'+(done?'var(--green-d)':'var(--sub)')+'">'+best+'</span></div></div></div>';
+  });
+  var allDone = LESSON_DATA.lessons.every(function(L){ return prog.done[L.id]; });
+  if(allDone) html += '<div class="note">🏆 이 곡의 모든 레슨을 끝냈어요! <b>연습</b> 탭에서 복습하면 XP가 계속 쌓여요.</div>';
+  document.getElementById('path').innerHTML = html;
+}
+function lockedMsg(){ showModal('🔒','아직 잠겨 있어요','앞의 레슨을 먼저 끝내면 열려요. 순서대로 차근차근!'); }
+
+/* =====================================================================
+   7. 레슨 진행
+   ===================================================================== */
+var G = null; // 현재 레슨 상태
+function startLesson(i){
+  var L = LESSON_DATA.lessons[i];
+  G = { lesson:L, idx:i, exercises:buildLesson(L), cur:0, hearts:L.boss?4:5, correct:0, wrong:0, mistakes:0, xp:0, practice:false, answer:null };
+  go('lesson'); renderExercise();
+}
+function startPractice(){
+  var L = { id:'PR', icon:'💪', name:'연습 모드', build:'practice', practice:true };
+  G = { lesson:L, idx:-1, exercises:buildLesson(L), cur:0, hearts:99, correct:0, wrong:0, mistakes:0, xp:0, practice:true, answer:null };
+  go('lesson'); renderExercise();
+}
+function retryLesson(){ if(G && G.idx>=0) startLesson(G.idx); else startPractice(); }
+function quitLesson(){
+  showModal('🥺','정말 그만할까요?','지금 나가면 이 레슨의 진행 상황은 사라져요.','계속 배우기', true);
+}
+function updateLessonTop(){
+  document.getElementById('l-bar').style.width = Math.round((G.cur + Number(G.graded))/G.exercises.length*100)+'%';
+  document.getElementById('l-hearts').textContent = G.practice ? '∞' : '❤️ '+G.hearts;
+}
+function currentEx(){ return G && G.exercises[G.cur]; }
+function inLesson(){ return document.getElementById('scr-lesson').classList.contains('active'); }
+function canAnswer(){ return inLesson() && currentEx() && !G.graded; }
+function speakPrompt(ex, text){
+  setTimeout(function(){ if(canAnswer() && currentEx()===ex) speak(text, 0.95); }, 250);
+}
+
+function renderExercise(){
+  var ex = currentEx();
+  if(!ex){ finishLesson(); return; }
+  G.answer = null; G.matchState = null; G.graded = false;
+  updateLessonTop();
+  document.getElementById('feedback').className='feedback';
+  var typeName = { choice:'고르기', tiles:'문장 만들기', listen:'듣고 문장 만들기', blank:'빈칸 채우기', type:'쓰기', match:'짝 맞추기', speak:'말하기' }[ex.type];
+  var h = '<div class="ex-type">'+typeName+(G.practice?' · 연습':'')+'</div><h2 tabindex="-1">'+ex.title+'</h2>';
+  var noVoice = !synth || !ensureVoice();
+
+  if(ex.type==='choice'){
+    h += '<div class="mascot-row"><div class="mascot">🦜</div><div class="bubble">'+(ex.speak?spkBtn(ex.speak,'','🔊')+' ':'')+esc(ex.text)+'</div></div>';
+    h += '<div class="options">'+ex.options.map(function(o,i){ return '<button class="opt" onclick="selOpt('+i+')"><span class="n">'+(i+1)+'</span><span>'+esc(o)+'</span></button>'; }).join('')+'</div>';
+    if(ex.speak) speakPrompt(ex, ex.speak);
+  }
+  else if(ex.type==='tiles' || ex.type==='listen'){
+    if(ex.type==='listen'){
+      h += '<div style="display:flex;gap:10px;margin-bottom:16px">'+spkBtn(ex.en,'big','🔊',0.95)+spkBtn(ex.en,'slow','🐢 천천히',0.65)+'</div>';
+      if(noVoice) h += '<div class="mascot-row"><div class="mascot">🦜</div><div class="bubble" style="font-size:16px">'+esc(ex.ko)+'<span class="ko">음성을 사용할 수 없어 뜻을 보여 드려요</span></div></div>';
+      speakPrompt(ex, ex.en);
+    } else {
+      h += '<div class="mascot-row"><div class="mascot">🦜</div><div class="bubble">'+esc(ex.text)+'</div></div>';
+    }
+    var structure = ex.orderHint || '먼저 문장의 첫 덩어리를 잡고, 동작과 그 대상을 이어 보세요. 시간이나 조건을 나타내는 덩어리도 찾아보세요.';
+    h += '<details class="order-hint"><summary>💡 어순 힌트</summary><div class="order-hint-body"><p>'+esc(structure)+'</p>'+
+      '<button class="order-hint-btn" id="order-hint-btn" onclick="showNextWordHint()">다음 단어 힌트</button>'+
+      '<p class="order-hint-result" id="order-hint-result" role="status" aria-atomic="true"></p></div></details>';
+    h += '<div class="answer-line'+(ex.tiles.length>7?' two':'')+'" id="ans-line"></div>';
+    h += '<div class="tiles" id="tiles">'+ex.tiles.map(function(t,i){ return '<button class="tile" id="tile'+i+'" onclick="tapTile('+i+')">'+esc(t)+'</button>'; }).join('')+'</div>';
+    h += '<p class="tile-count"><span id="tile-count">0 / '+ex.answerWords.length+'</span>개 선택 · 마지막 단어를 누르면 바로 채점해요</p>';
+    G.answer = [];
+  }
+  else if(ex.type==='blank'){
+    h += '<div class="mascot-row"><div class="mascot">🦜</div><div class="bubble" style="font-size:15px;color:var(--sub)">'+esc(ex.ko)+'</div></div>';
+    h += '<div class="blank-sentence">'+ex.wordsArr.map(function(w,i){ return i===ex.blankIdx ? '<span class="blank-slot" id="blank-slot">&nbsp;</span>' : esc(w); }).join(' ')+'</div>';
+    h += '<div class="chips">'+ex.chips.map(function(c,i){ return '<button class="chip" id="chip'+i+'" onclick="selChip('+i+')">'+esc(c)+'</button>'; }).join('')+'</div>';
+  }
+  else if(ex.type==='type'){
+    if(ex.dictation){
+      h += '<div style="display:flex;gap:10px;margin-bottom:16px">'+spkBtn(ex.en,'big','🔊',0.95)+spkBtn(ex.en,'slow','🐢 천천히',0.65)+'</div>';
+      if(noVoice) h += '<div class="mascot-row"><div class="mascot">🦜</div><div class="bubble" style="font-size:15px">뜻: '+esc(ex.ko)+'<span class="ko">음성이 없어 뜻을 보여 드려요</span></div></div>';
+      speakPrompt(ex, ex.en);
+    } else {
+      h += '<div class="mascot-row"><div class="mascot">🦜</div><div class="bubble">'+esc(ex.text)+'</div></div>';
+    }
+    h += '<form id="type-form"><input type="text" class="typebox" id="typebox" aria-label="영어 답안" aria-describedby="type-help" placeholder="영어로 입력하세요" enterkeyhint="send" autocapitalize="sentences" autocomplete="off" spellcheck="false"></form>';
+    h += '<p class="hint-tip" id="type-help">Enter 또는 키보드의 전송 키로 채점해요. 대소문자와 문장부호는 무시합니다.</p>';
+  }
+  else if(ex.type==='match'){
+    var left = ex.pairs.map(function(p){ return p.en; }), right = shuffle(ex.pairs.map(function(p){ return p.ko; }));
+    h += '<div class="match-grid"><div class="match-col">'+left.map(function(t,i){ return '<button class="mt" id="mL'+i+'" onclick="tapMatch(\'L\','+i+')">'+esc(t)+'</button>'; }).join('')+'</div>';
+    h += '<div class="match-col">'+right.map(function(t,i){ return '<button class="mt" id="mR'+i+'" onclick="tapMatch(\'R\','+i+')">'+esc(t)+'</button>'; }).join('')+'</div></div>';
+    h += '<p class="hint-tip" id="match-status" role="status">영어 단어를 누르면 발음이 나와요. 모든 짝을 맞추면 결과를 보여 드려요.</p>';
+    G.matchState = { left:left, right:right, selL:-1, selR:-1, donePairs:0, miss:0 };
+  }
+  else if(ex.type==='speak'){
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    h += '<div class="mascot-row"><div class="mascot">🦜</div><div class="bubble">'+spkBtn(ex.en,'','🔊')+' '+esc(ex.en)+'<span class="ko">'+esc(ex.ko)+'</span></div></div>';
+    h += '<div class="speak-box">';
+    if(SR){
+      h += '<button class="mic" id="mic" onclick="startRec()">🎙️</button><div class="heard" id="heard">마이크를 누르고 문장을 말해 보세요</div>';
+      h += '<button class="btn white sm" onclick="skipSpeak()">지금은 말할 수 없어요</button>';
+    } else {
+      h += '<div class="heard" style="margin:10px 0">이 브라우저는 음성 인식을 지원하지 않아요.<br>🔊를 눌러 듣고 3번 따라 말해 보세요.</div>';
+      h += '<button class="btn blue" onclick="selfSpeak()">✓ 따라 말했어요</button>';
+    }
+    h += '</div>';
+    speakPrompt(ex, ex.en);
+  }
+  document.getElementById('ex').innerHTML = h;
+  if(ex.type==='type'){
+    document.getElementById('type-form').addEventListener('submit', function(event){
+      event.preventDefault();
+      checkAnswer();
+    });
+  }
+}
+
+/* --- 입력 핸들러 --- */
+function selOpt(i){
+  if(!canAnswer()) return;
+  G.answer=i;
+  checkAnswer();
+}
+function selChip(i){
+  if(!canAnswer()) return;
+  G.answer=i;
+  document.getElementById('blank-slot').textContent=currentEx().chips[i];
+  checkAnswer();
+}
+function updateTileCount(ex){
+  document.getElementById('tile-count').textContent=G.answer.length+' / '+ex.answerWords.length;
+  document.getElementById('order-hint-result').textContent='';
+}
+function showNextWordHint(){
+  if(!canAnswer()) return;
+  var ex = currentEx();
+  var placed = G.answer.map(function(i){ return norm(ex.tiles[i]); });
+  var paths = [ex.answerWords].concat((ex.alternatives || []).map(words));
+  var matched = 0, nextWord = '';
+  paths.forEach(function(path){
+    var prefix = 0;
+    while(prefix<placed.length && placed[prefix]===norm(path[prefix])) prefix++;
+    if(!nextWord || prefix>matched){
+      matched = prefix;
+      nextWord = path[prefix];
+    }
+  });
+  document.getElementById('order-hint-result').textContent = matched<placed.length
+    ? (matched+1)+'번째 단어부터 살펴보세요. 이 자리에 올 수 있는 단어는 '+nextWord+'입니다.'
+    : '다음 단어 · '+nextWord;
+}
+function tapTile(i){
+  if(!canAnswer()) return;
+  var ex=currentEx(); var t=document.getElementById('tile'+i); if(t.classList.contains('used')) return;
+  t.classList.add('used'); G.answer.push(i);
+  var line=document.getElementById('ans-line');
+  var b=document.createElement('button'); b.className='tile placed'; b.textContent=ex.tiles[i]; b.setAttribute('data-i',i);
+  b.setAttribute('aria-label',ex.tiles[i]+' 빼기');
+  b.onclick=function(){
+    if(!canAnswer()) return;
+    G.answer=G.answer.filter(function(x){ return x!==i; });
+    t.classList.remove('used');
+    b.remove(); t.focus();
+    updateTileCount(ex);
+  };
+  line.appendChild(b);
+  updateTileCount(ex);
+  if(G.answer.length===ex.answerWords.length) checkAnswer();
+}
+function tapMatch(side,i){
+  if(!canAnswer()) return;
+  var ex=currentEx(), M=G.matchState; var el=document.getElementById('m'+side+i);
+  if(el.classList.contains('done')) return;
+  if(side==='L'){ speak(M.left[i],0.95); if(M.selL===i){ M.selL=-1; el.classList.remove('sel'); return; } if(M.selL>=0) document.getElementById('mL'+M.selL).classList.remove('sel'); M.selL=i; el.classList.add('sel'); }
+  else { if(M.selR===i){ M.selR=-1; el.classList.remove('sel'); return; } if(M.selR>=0) document.getElementById('mR'+M.selR).classList.remove('sel'); M.selR=i; el.classList.add('sel'); }
+  if(M.selL>=0 && M.selR>=0){
+    var pair = ex.pairs.filter(function(p){ return p.en===M.left[M.selL]; })[0];
+    var L=document.getElementById('mL'+M.selL), R=document.getElementById('mR'+M.selR);
+    if(pair && pair.ko===M.right[M.selR]){
+      L.classList.remove('sel'); R.classList.remove('sel'); L.classList.add('done'); R.classList.add('done'); M.donePairs++;
+      document.getElementById('match-status').textContent='맞는 짝이에요 · '+M.donePairs+' / '+ex.pairs.length;
+      if(M.donePairs===ex.pairs.length) grade(true, M.miss>0 ? '짝을 '+M.miss+'번 헷갈렸지만 모두 맞췄어요.' : null);
+    } else {
+      M.miss++; L.classList.remove('sel'); R.classList.remove('sel'); L.classList.add('shake'); R.classList.add('shake');
+      document.getElementById('match-status').textContent='다른 짝을 골라 보세요.';
+      setTimeout(function(){ L.classList.remove('shake'); R.classList.remove('shake'); }, 400);
+    }
+    M.selL=-1; M.selR=-1;
+  }
+}
+/* --- 말하기 --- */
+var __rec=null;
+function startRec(){
+  if(!canAnswer()) return;
+  var ex=currentEx(); var SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR) return;
+  stopSpeak();
+  var mic=document.getElementById('mic'), heard=document.getElementById('heard');
+  if(__rec){ try{ __rec.stop(); }catch(e){} __rec=null; mic.classList.remove('rec'); return; }
+  var r=new SR(); r.lang='en-US'; r.interimResults=false; r.maxAlternatives=3; __rec=r;
+  mic.classList.add('rec'); heard.textContent='듣고 있어요… 말해 보세요';
+  r.onresult=function(e){
+    if(!canAnswer() || currentEx()!==ex) return;
+    var best='', bestScore=0;
+    for(var i=0;i<e.results[0].length;i++){ var t=e.results[0][i].transcript; var sc=similarity(t, ex.en); if(sc>bestScore){ bestScore=sc; best=t; } }
+    heard.textContent='들린 말: "'+best+'"';
+    var ok = bestScore>=0.6;
+    grade(ok, ok ? '발음이 잘 전달됐어요! ('+Math.round(bestScore*100)+'% 일치)' : '들린 말과 문장이 달라요. 🔊를 눌러 문장을 다시 들어 보세요.', true);
+  };
+  r.onerror=function(e){ heard.textContent='마이크를 쓸 수 없어요 ('+e.error+'). 아래 버튼으로 넘어가도 돼요.'; mic.classList.remove('rec'); __rec=null; };
+  r.onend=function(){ mic.classList.remove('rec'); __rec=null; };
+  try{ r.start(); }catch(e){ heard.textContent='마이크를 시작할 수 없어요.'; }
+}
+function similarity(a,b){ var A=norm(a).split(' '), B=norm(b).split(' '); var hit=0; B.forEach(function(w){ if(A.indexOf(w)>=0) hit++; }); return hit/B.length; }
+function skipSpeak(){ if(!canAnswer()) return; G.skipSpeak=true; grade(true, '괜찮아요. 다음에는 소리 내어 말해 보세요! (XP는 절반만)', true); }
+function selfSpeak(){ grade(true, '좋아요! 소리 내어 말한 문장은 기억에 오래 남아요.', true); }
+
+/* --- 채점 --- */
+function checkAnswer(){
+  if(!canAnswer()) return;
+  var ex=currentEx();
+  var typed='';
+  if(ex.type==='type'){
+    var field=document.getElementById('typebox');
+    if(!field || !(typed=field.value.trim())) return;
+    field.blur();
+  } else if(G.answer===null || (Array.isArray(G.answer)&&!G.answer.length)){
+    return;
+  }
+  var ok=false, note=null;
+  if(ex.type==='choice'){ ok = G.answer===ex.answer;
+    document.querySelectorAll('.opt').forEach(function(o,k){ o.disabled=true; if(k===ex.answer) o.classList.add('ok'); else if(k===G.answer) o.classList.add('no'); });
+  }
+  else if(ex.type==='tiles'||ex.type==='listen'){
+    if(G.answer.length!==ex.answerWords.length) return;
+    var ordered = G.answer.map(function(index){ return ex.tiles[index]; }).join(' ');
+    ok = acceptsSentence(ex, ordered);
+    document.querySelectorAll('.tile.placed').forEach(function(tile){ tile.classList.add(ok?'ok':'no'); });
+  }
+  else if(ex.type==='blank'){
+    ok = norm(ex.chips[G.answer])===norm(ex.answer);
+    document.querySelectorAll('.chip').forEach(function(chip,i){
+      if(norm(ex.chips[i])===norm(ex.answer)) chip.classList.add('ok');
+      else if(i===G.answer) chip.classList.add('no');
+    });
+  }
+  else if(ex.type==='type'){ var nv=norm(typed), ne=norm(ex.en); ok = acceptsSentence(ex, typed); if(!ok){ var alt = ne.replace(/\b(theyre|weve|lets|were)\b/g, function(m){ return {theyre:'they are', weve:'we have', lets:'let us', were:'we are'}[m]||m; }); if(nv===alt) ok=true; } if(!ok && typoClose(nv,ne)){ ok=true; note='오타가 하나 있지만 정답으로 인정! 정확한 문장: '+ex.en; } }
+  grade(ok, note);
+}
+function acceptsSentence(ex, text){
+  var answer = norm(text);
+  return [ex.en].concat(ex.alternatives || []).some(function(expected){ return norm(expected)===answer; });
+}
+function typoClose(a,b){ if(Math.abs(a.length-b.length)>1) return false; var d=0,i=0,j=0; while(i<a.length&&j<b.length){ if(a[i]===b[j]){i++;j++;} else { d++; if(d>1) return false; if(a.length>b.length) i++; else if(b.length>a.length) j++; else {i++;j++;} } } return d+(a.length-i)+(b.length-j)<=1; }
+
+var PRAISE=['정답이에요! 🎉','완벽해요! ✨','좋아요! 👏','훌륭해요! 🌟','바로 그거예요! 💪','멋져요! 🔥'];
+function grade(ok, note, isSpeak){
+  if(!canAnswer()) return;
+  G.graded = true;
+  var ex=currentEx(); stopSpeak();
+  var fb=document.getElementById('feedback');
+  document.querySelectorAll('#ex .opt, #ex .chip, #ex .tile, #ex .mt, #ex #typebox, #ex .speak-box button, #ex .order-hint-btn').forEach(function(el){
+    el.disabled=true;
+  });
+  var gain = 0;
+  if(ok){
+    G.correct++;
+    gain = G.practice ? 5 : 10;
+    if(G.skipSpeak){ gain=Math.round(gain/2); G.skipSpeak=false; }
+    if(isSpeak && !G.practice){ var d0=load(); d0.spoken=(d0.spoken||0)+1; save(d0); }
+    G.xp += gain;
+    fb.className='feedback show ok';
+    document.getElementById('fb-title').textContent = PRAISE[Math.floor(Math.random()*PRAISE.length)];
+    document.getElementById('fb-text').innerHTML = (note?esc(note)+'<br>':'')+'<span style="color:var(--yellow-d)">+'+gain+' XP</span>';
+    speakOK();
+  } else {
+    G.wrong++; G.mistakes++;
+    if(!G.practice) G.hearts--;
+    fb.className='feedback show no';
+    document.getElementById('fb-title').textContent = '아쉬워요 💔';
+    var ansTxt = ex.type==='choice' ? ex.options[ex.answer] : (ex.type==='blank' ? ex.answer : (ex.en || ''));
+    document.getElementById('fb-text').innerHTML = (note?esc(note)+'<br>':'')+'정답: <span class="ans">'+esc(ansTxt)+'</span>';
+  }
+  var tipEl=document.getElementById('fb-tip');
+  if(ex.tip){ tipEl.style.display='block'; tipEl.innerHTML='💡 '+esc(ex.tip)+(ex.en?' '+spkBtn(ex.en,'mini','🔊'):''); } else tipEl.style.display='none';
+  updateLessonTop();
+  if(!G.practice && G.hearts<=0){
+    document.getElementById('btn-next').textContent='결과 보기';
+  } else document.getElementById('btn-next').textContent='계속하기';
+  document.getElementById('btn-next').focus({preventScroll:true});
+  fb.scrollIntoView({behavior:'smooth', block:'end'});
+}
+function speakOK(){ /* 효과음 대신 짧은 진동 */ if(navigator.vibrate) try{ navigator.vibrate(30); }catch(e){} }
+function nextExercise(){
+  if(!inLesson() || !currentEx() || !G.graded) return;
+  if(!G.practice && G.hearts<=0){ finishLesson(true); return; }
+  G.cur++; renderExercise();
+  if(inLesson()){
+    document.querySelector('#ex h2').focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }
+}
+
+/* =====================================================================
+   8. 레슨 종료 · 보상
+   ===================================================================== */
+function finishLesson(failed){
+  stopSpeak();
+  var d = load(), prog = songProg(d), L = G.lesson;
+  var total = G.correct + G.wrong; var acc = total ? Math.round(G.correct/total*100) : 0;
+  var lvBefore = levelOf(d.xp);
+  var newBadges = [];
+  var bonus = 0;
+  if(!failed){
+    if(!G.practice){
+      bonus += 10;
+      var perfect = G.mistakes===0;
+      if(perfect) bonus += 15;
+      if(L.boss) bonus += 25;
+      var prev = prog.done[L.id];
+      prog.done[L.id] = { crown: (prev&&prev.crown) || perfect, best: Math.max(prev?prev.best:0, acc), times:(prev?prev.times:0)+1 };
+      if(!d.badges.first){ d.badges.first=1; newBadges.push('first'); }
+      if(perfect && !d.badges.perfect){ d.badges.perfect=1; newBadges.push('perfect'); }
+      if(L.boss && !d.badges.boss){ d.badges.boss=1; newBadges.push('boss'); }
+    }
+    var earned = G.xp + bonus;
+    d.xp += earned; prog.xp += earned;
+    d.daily[today()] = (d.daily[today()]||0) + earned;
+    // 연속일
+    if(d.lastDay!==today()){ d.streak = (d.lastDay===yesterday()) ? d.streak+1 : 1; d.lastDay=today(); d.bestStreak=Math.max(d.bestStreak||0,d.streak); }
+    if(d.streak>=3 && !d.badges.streak3){ d.badges.streak3=1; newBadges.push('streak3'); }
+    if(d.xp>=300 && !d.badges.xp300){ d.badges.xp300=1; newBadges.push('xp300'); }
+    if((d.spoken||0)>=5 && !d.badges.speaker){ d.badges.speaker=1; newBadges.push('speaker'); }
+    save(d);
+  }
+  var lvAfter = levelOf(d.xp);
+  // 결과 화면
+  document.getElementById('r-emoji').textContent = failed ? '💔' : (G.practice ? '💪' : (G.mistakes===0 ? '👑' : '🎉'));
+  document.getElementById('r-title').textContent = failed ? '하트가 다 떨어졌어요' : (G.practice ? '연습 완료!' : (L.boss ? '보스 클리어!' : (G.mistakes===0 ? '퍼펙트 레슨!' : '레슨 완료!')));
+  document.getElementById('r-title').style.color = failed ? 'var(--red)' : 'var(--yellow-d)';
+  document.getElementById('r-sub').textContent = failed ? '괜찮아요. 틀린 문장을 다시 보고 한 번 더 도전해요!' : (G.mistakes===0 ? '실수 하나 없이 끝냈어요. 왕관을 받았어요!' : (bonus?'완료 보너스 +'+bonus+' XP 포함':'틈틈이 연습하면 오래 기억돼요'));
+  document.getElementById('r-xp').textContent = failed ? '+0' : '+'+(G.xp+bonus);
+  document.getElementById('r-acc').textContent = acc+'%';
+  document.getElementById('r-streak').textContent = d.streak+'일';
+  document.getElementById('r-retry').textContent = failed ? '다시 도전' : '다시 풀기';
+  go('result');
+  // 레벨업 / 배지 모달
+  var modals = [];
+  if(lvAfter>lvBefore) modals.push(['🏅','레벨 업! Lv.'+(lvAfter+1)+' '+LEVELS[lvAfter].name, LEVELS[lvAfter].icon+' '+LEVELS[lvAfter].name+' 단계에 도달했어요. 다음 레벨까지 '+((LEVELS[lvAfter+1]?LEVELS[lvAfter+1].xp-d.xp:0))+' XP!']);
+  newBadges.forEach(function(id){ var b=BADGES.filter(function(x){ return x.id===id; })[0]; modals.push([b.icon,'새 배지: '+b.name, b.desc]); });
+  (function showNext(){ if(!modals.length) return; var m=modals.shift(); showModal(m[0],m[1],m[2],'좋아요!',false,showNext); })();
+}
+
+/* =====================================================================
+   9. 프로필
+   ===================================================================== */
+function renderProfile(){
+  renderStats();
+  var d = load(), prog = songProg(d), lv = levelOf(d.xp), next = LEVELS[lv+1];
+  var doneCnt = Object.keys(prog.done).length, crowns = Object.keys(prog.done).filter(function(k){ return prog.done[k].crown; }).length;
+  var h = '<div class="pf-head"><div class="pf-avatar">'+LEVELS[lv].icon+'</div><div><h2>Lv.'+(lv+1)+' '+LEVELS[lv].name+'</h2><p>'+(next ? '다음 레벨까지 '+(next.xp-d.xp)+' XP' : '최고 레벨 달성!')+'</p>';
+  h += '<div class="bar" style="width:180px"><i style="width:'+(next ? Math.round((d.xp-LEVELS[lv].xp)/(next.xp-LEVELS[lv].xp)*100) : 100)+'%"></i></div></div></div>';
+  h += '<div class="pf-grid">'+
+    '<div class="pf-box"><span>⚡</span><div><b>'+d.xp+'</b><small>총 XP</small></div></div>'+
+    '<div class="pf-box"><span>🔥</span><div><b>'+d.streak+'일</b><small>연속 학습 (최고 '+(d.bestStreak||0)+'일)</small></div></div>'+
+    '<div class="pf-box"><span>✅</span><div><b>'+doneCnt+' / '+LESSON_DATA.lessons.length+'</b><small>완료한 레슨</small></div></div>'+
+    '<div class="pf-box"><span>👑</span><div><b>'+crowns+'</b><small>퍼펙트 왕관</small></div></div></div>';
+  h += '<div class="sec-title">🏆 배지</div><div class="badges">'+BADGES.map(function(b){ return '<div class="badge'+(d.badges[b.id]?' on':'')+'"><span>'+b.icon+'</span><b>'+b.name+'</b><small>'+b.desc+'</small></div>'; }).join('')+'</div>';
+  h += '<div class="sec-title">🏅 레벨표</div><div class="lv-table">'+LEVELS.map(function(L,i){ return '<div class="lv-row'+(i===lv?' cur':(i<lv?' past':''))+'"><span>'+L.icon+' Lv.'+(i+1)+' '+L.name+'</span><span>'+L.xp+' XP'+(i<lv?' ✓':'')+'</span></div>'; }).join('')+'</div>';
+  var share = '[GMP Quest] '+LESSON_DATA.song.title+' — '+LESSON_DATA.song.artist+'\n'+LEVELS[lv].icon+' Lv.'+(lv+1)+' '+LEVELS[lv].name+' · ⚡ '+d.xp+' XP · 🔥 '+d.streak+'일 연속\n✅ 레슨 '+doneCnt+'/'+LESSON_DATA.lessons.length+' · 👑 왕관 '+crowns+'\n오늘의 표현: '+LESSON_DATA.sentences.map(function(s){ return s.en; }).join(' / ')+'\n#GoodMorningPops #팝송영어';
+  h += '<div class="sec-title">💬 카카오톡에 자랑하기</div><div class="share-box"><pre id="share-text">'+esc(share)+'</pre><button class="btn blue" style="margin-top:10px" onclick="copyShare(this)">복사하기</button></div>';
+  h += '<div class="note">기록은 이 브라우저에 저장돼요. 파일을 기기에 저장해 두고 같은 브라우저로 열면 이어서 할 수 있어요.<br><button class="btn white sm" style="margin-top:8px;text-transform:none" onclick="resetAll()">🗑 기록 초기화</button></div>';
+  document.getElementById('profile').innerHTML = h;
+}
+function copyShare(btn){ var t=document.getElementById('share-text').innerText; navigator.clipboard.writeText(t).then(function(){ btn.textContent='복사 완료! ✓'; setTimeout(function(){ btn.textContent='복사하기'; },2000); }); }
+function resetAll(){ if(!confirm('모든 XP·레벨·배지 기록을 지울까요?')) return; try{ localStorage.removeItem(SAVE_KEY); }catch(e){} __mem=null; renderProfile(); }
+
+/* =====================================================================
+   10. 모달
+   ===================================================================== */
+var __modalCb = null, __modalQuit = false;
+function showModal(emoji, title, text, btn, quitMode, cb){
+  document.getElementById('m-emoji').textContent=emoji; document.getElementById('m-title').textContent=title; document.getElementById('m-text').textContent=text;
+  document.getElementById('m-btn').textContent=btn||'좋아요!';
+  document.getElementById('m-btn2').style.display = quitMode ? 'block' : 'none';
+  __modalCb = cb||null; __modalQuit = !!quitMode;
+  document.getElementById('overlay').classList.add('show');
+}
+function closeModal(quit){
+  document.getElementById('overlay').classList.remove('show');
+  if(quit && __modalQuit){ G=null; go('path'); return; }
+  if(__modalCb){ var c=__modalCb; __modalCb=null; c(); }
+}
+
+/* Flashcards are stored per song and direction, independently of lesson XP. */
+const FlashReview = (() => {
+  const song = LESSON_DATA.song;
+  const storageKey = 'gmp_flash_v1:' + song.id;
+  const cards = [
+    ...LESSON_DATA.sentences.map(s => ({...s, key:'mission/' + s.id, group:'mission'})),
+    ...LESSON_DATA.examples.map(s => ({...s, key:'work/' + s.id, group:'work'})),
+    ...LESSON_DATA.vocab.map(v => ({...v, key:'word/' + v.en, group:'word', tip:v.pron ? '발음  ' + v.pron : ''}))
+  ];
+  const byKey = new Map(cards.map(c => [c.key, c]));
+  const labels = {mission:'미션 문장', work:'실무 회화', word:'핵심 어휘', again:'다시 볼 카드'};
+  const shortLabels = {mission:'미션', work:'실무', word:'어휘', again:'다시 볼'};
+  const get = id => document.getElementById('fc-' + id);
+  const screen = document.getElementById('scr-flash');
+  let flipped = false;
+  let stamp = '';
+  let state = read();
+  function read() {
+    let saved;
+    try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch {}
+    const obj = value => value && typeof value === 'object' && !Array.isArray(value);
+    return {
+      direction: saved?.direction === 'ko' ? 'ko' : 'en',
+      deck: Object.hasOwn(labels, saved?.deck) ? saved.deck : 'mission',
+      marks: obj(saved?.marks) ? saved.marks : {},
+      rounds: obj(saved?.rounds) ? saved.rounds : {}
+    };
+  }
+  function persist() {
+    try { localStorage.setItem(storageKey, JSON.stringify(state)); }
+    catch { get('storage').hidden = false; }
+  }
+  const mark = c => state.marks[state.direction + '/' + c.key];
+  const pool = group => cards.filter(c => group === 'again' ? mark(c) === 'again' : c.group === group);
+  const roundKey = () => state.direction + '/' + state.deck;
+  function round(restart=false) {
+    const key = roundKey();
+    let r = state.rounds[key];
+    if (restart || !r || !Array.isArray(r.ids) || !r.ids.every(id => byKey.has(id)) ||
+        !Number.isInteger(r.known) || r.known < 0 || r.known > r.index ||
+        !Number.isInteger(r.index) || r.index < 0 || r.index > r.ids.length) {
+      r = {ids:pool(state.deck).map(c => c.key), index:0, known:0};
+      state.rounds[key] = r;
+    }
+    return r;
+  }
+  function select(group, direction) {
+    stopSpeak();
+    state.deck = group;
+    state.direction = direction;
+    if (group === 'again') round(true);
+    flipped = false;
+    persist();
+    render();
+  }
+  function render() {
+    const r = round();
+    const current = byKey.get(r.ids[r.index]);
+    const weak = pool('again').length;
+    get('total').textContent = cards.length + '장';
+    get('song').textContent = song.title + ' · ' + song.artist;
+    screen.querySelectorAll('[data-deck]').forEach(b => {
+      const count = pool(b.dataset.deck).length;
+      b.textContent = shortLabels[b.dataset.deck] + ' ' + count;
+      b.setAttribute('aria-label', labels[b.dataset.deck] + ' ' + count + '장');
+      b.setAttribute('aria-pressed', String(b.dataset.deck === state.deck));
+    });
+    screen.querySelectorAll('[data-direction]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.direction === state.direction)));
+    get('status').textContent = '이 방향에서 기억한 카드 ' + cards.filter(c => mark(c) === 'known').length + '장 · 다시 볼 카드 ' + weak + '장';
+    get('study').hidden = !current;
+    get('end').hidden = !!current;
+    stamp = roundKey() + '/' + r.index + '/' + (current?.key || '');
+    if (!current) {
+      const empty = !r.ids.length;
+      get('heading').textContent = empty ? '다시 볼 카드가 없습니다' : labels[state.deck] + ' 복습 완료';
+      get('message').textContent = empty ? '답을 본 뒤 ‘다시 볼래요’를 누른 카드가 여기에 모입니다.' :
+        '이번 ' + r.ids.length + '장 중 ' + r.known + '장을 기억했어요.';
+      get('retry').hidden = !weak || empty;
+      get('restart').textContent = state.deck === 'again' ? '미션 문장으로' : '이 묶음 다시 보기';
+      return;
+    }
+    const lang = flipped ? (state.direction === 'en' ? 'ko' : 'en') : state.direction;
+    get('deck-name').textContent = labels[state.deck];
+    get('position').textContent = (r.index + 1) + ' / ' + r.ids.length;
+    get('progress').max = r.ids.length;
+    get('progress').value = r.index;
+    get('label').textContent = flipped ? current[state.direction] : lang === 'en' ? '영어를 보고 뜻을 떠올려 보세요' : '한국어를 보고 영어로 말해 보세요';
+    get('word').lang = lang;
+    get('word').textContent = current[lang];
+    get('tip').hidden = !flipped || !current.tip;
+    get('tip').textContent = flipped ? current.tip || '' : '';
+    get('flip').textContent = flipped ? '↶  앞면 보기' : '↻  눌러서 정답 확인';
+    get('card').classList.toggle('answer', flipped);
+    get('card').setAttribute('aria-expanded', String(flipped));
+    get('grade').hidden = !flipped;
+    get('audio').hidden = state.direction === 'ko' && !flipped;
+    get('audio').disabled = !synth;
+    get('audio').textContent = synth ? '♪ 영어 듣기' : '음성 재생 미지원';
+  }
+  function rate(outcome) {
+    const r = round();
+    const id = r.ids[r.index];
+    if (!flipped || !id || stamp !== roundKey() + '/' + r.index + '/' + id) return;
+    stopSpeak();
+    state.marks[state.direction + '/' + id] = outcome;
+    if (outcome === 'known') r.known += 1;
+    r.index += 1;
+    // A missed-only list must reflect grades given in the other decks.
+    if (state.deck !== 'again') delete state.rounds[state.direction + '/again'];
+    flipped = false;
+    persist();
+    render();
+    (get('study').hidden ? get('heading') : get('card')).focus({preventScroll:true});
+  }
+  screen.querySelectorAll('[data-deck]').forEach(b => b.addEventListener('click', () => select(b.dataset.deck, state.direction)));
+  screen.querySelectorAll('[data-direction]').forEach(b => b.addEventListener('click', () => select(state.deck, b.dataset.direction)));
+  get('card').addEventListener('click', () => {
+    flipped = !flipped;
+    render();
+    const card = get('card');
+    card.classList.remove('turning');
+    void card.offsetWidth;
+    card.classList.add('turning');
+  });
+  get('again').addEventListener('click', () => rate('again'));
+  get('known').addEventListener('click', () => rate('known'));
+  get('audio').addEventListener('click', () => {
+    const r = round();
+    const c = byKey.get(r.ids[r.index]);
+    if (c) speak(c.en, 0.9);
+  });
+  get('retry').addEventListener('click', () => select('again', state.direction));
+  get('restart').addEventListener('click', () => {
+    if (state.deck === 'again') { select('mission', state.direction); return; }
+    round(true);
+    flipped = false;
+    persist();
+    render();
+    get('card').focus();
+  });
+  window.addEventListener('storage', e => {
+    if (e.key !== storageKey) return;
+    state = read();
+    flipped = false;
+    if (screen.classList.contains('active')) render();
+  });
+  return { open() { flipped = false; render(); } };
+})();
+
+/* 시작 */
+if(location.hash==='#flashcards') go('flash'); else renderPath();
+</script>
+</body>
+</html>
