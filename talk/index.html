@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>프리토킹 연습실 · Good Morning Pops</title>
+<meta name="theme-color" content="#52243d">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="brand" href="../"><svg viewBox="0 0 48 48" width="38" height="38" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#52243d"/><path d="M12 22v4m6-11v18m6-23v28m6-21v6" stroke="#ffdda3" fill="none" stroke-linecap="round" stroke-width="3"/></svg>Good Morning Pops</a><a class="back" href="../">지난 수업 카드 ↗</a></header>
+<main>
+<div class="mast"><div><div class="eyebrow" id="stamp"></div><h1>프리토킹 연습실</h1></div>
+<div class="select"><label for="song">연습할 곡</label><select id="song"></select></div></div>
+<div class="session"><div class="wide"><span id="phase"></span><strong id="clock" role="timer">05:00</strong><button id="timer">시작</button><button class="plain" id="reset">다시</button></div><div class="track" id="track"></div></div>
+<nav aria-label="연습 메뉴"></nav>
+<div id="view"></div>
+<footer><span>학습 기록과 녹음은 이 브라우저에 저장돼요.</span> <a href="#report">기록 관리</a></footer>
+</main>
+<div id="status" role="status"></div>
+<noscript>연습실을 사용하려면 브라우저의 자바스크립트를 켜 주세요.</noscript>
+<script src="songs.js"></script><script src="material.js"></script><script src="studio.js"></script><script src="main.js"></script>
+</body></html>
