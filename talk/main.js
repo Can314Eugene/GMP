@@ -19,12 +19,12 @@ const pool=songs.flatMap(s=>s.items.map(([ko,en],i)=>({id:s.id+'_'+i,s,i,ko,en})
 const byId=Object.fromEntries(pool.map(x=>[x.id,x]));
 const params=new URLSearchParams(location.search);
 let song=songs.find(s=>s.id===params.get('song'))||songs.find(s=>s.id===db.daily[today]?.song)||songs[0];
-const work=()=>db.sessions[today+song.id]??={i:0,mine:['','',''],said:[],learned:false};
+const work=()=>db.sessions[today+song.id]??={i:song.date==='2026-12-16'?2:0,mine:['','',''],said:[],learned:false};
 const focus=()=>byId[song.id+'_'+work().i];
 const steps=[['review','오늘 복습',5],['mine','내 문장',5],['expand','표현 확장',5],['sound','쉐도잉',5],['chat','질문과 대답',5],['repeat','재말하기',10],['week','이번 주',5],['report','성장 기록',2]];
 const routes=steps.map(a=>a[0]);
 const route=()=>routes.includes(location.hash.slice(1))?location.hash.slice(1):'review';
-let tab=route(),left=300,running=0,ticking=0,tickNo=0,shown=false,challenge=0,scene=0,round=0,turn=0,bridge=0,variant=0,viewed=0;
+let tab=route(),left=300,running=0,ticking=0,tickNo=0,shown=false,challenge=0,scene=song.date==='2026-12-16'?scenes.length-1:0,round=0,turn=0,bridge=0,variant=0,viewed=0;
 const intervals=[1,3,7,21];
 function assigned(){
  const now=db.reviewed[today]??={ids:[],grades:{}};
@@ -151,7 +151,7 @@ function chat(){
 function repeat(){
  const seq=[4,3,2,1],mins=seq[round];
  return split(card(title('4 / 3 / 2 + 1분 · 10분','같은 이야기를 더 짧게','첫 세 번은 같은 내용을 말하세요. 마지막 1분은 핵심만 내 말로 정리하세요.')+
- '<label>오늘 이야기할 주제<input data-field="subject" value="'+esc(work().subject||'이번 주 일이나 가족에게 생긴 변화')+'"></label>'+
+ '<label>오늘 이야기할 주제<input data-field="subject" value="'+esc(work().subject||(song.date==='2026-12-16'?'망설이다가 질문을 못 한 순간과 다음에는 하고 싶은 말':'이번 주 일이나 가족에게 생긴 변화'))+'"></label>'+
  actions(...seq.map((n,i)=>btn('round',n+'분',i,i===round?'active':'')))+
  '<div class="pane"><b>'+mins+'분 · '+['사건과 배경, 내 생각까지 자세히','같은 이야기를 예시 한 개로','멈춤을 줄이고 자연스럽게','한 문장으로 요점 짚기'][round]+'</b>'+recorder(today+'-'+song.id+'-round-'+mins,mins*60)+'</div>'+
  (round<3?actions(btn('round','다음 '+seq[round+1]+'분 →',round+1,'primary')):next('week','이번 주 대화 준비'))),
