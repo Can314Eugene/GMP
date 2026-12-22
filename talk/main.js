@@ -19,12 +19,12 @@ const pool=songs.flatMap(s=>s.items.map(([ko,en],i)=>({id:s.id+'_'+i,s,i,ko,en})
 const byId=Object.fromEntries(pool.map(x=>[x.id,x]));
 const params=new URLSearchParams(location.search);
 let song=songs.find(s=>s.id===params.get('song'))||songs.find(s=>s.id===db.daily[today]?.song)||songs[0];
-const work=()=>db.sessions[today+song.id]??={i:['2026-12-21','2026-12-22'].includes(song.date)?1:['2026-12-16','2026-12-18'].includes(song.date)?2:0,mine:['','',''],said:[],learned:false};
+const work=()=>db.sessions[today+song.id]??={i:['2026-12-21','2026-12-22','2026-12-23'].includes(song.date)?1:['2026-12-16','2026-12-18'].includes(song.date)?2:0,mine:['','',''],said:[],learned:false};
 const focus=()=>byId[song.id+'_'+work().i];
 const steps=[['review','오늘 복습',5],['mine','내 문장',5],['expand','표현 확장',5],['sound','쉐도잉',5],['chat','질문과 대답',5],['repeat','재말하기',10],['week','이번 주',5],['report','성장 기록',2]];
 const routes=steps.map(a=>a[0]);
 const route=()=>routes.includes(location.hash.slice(1))?location.hash.slice(1):'review';
-let tab=route(),left=300,running=0,ticking=0,tickNo=0,shown=false,challenge=0,scene=({'2026-12-16':6,'2026-12-17':7,'2026-12-18':8,'2026-12-21':9,'2026-12-22':10})[song.date]||0,round=0,turn=0,bridge=0,variant=0,viewed=0;
+let tab=route(),left=300,running=0,ticking=0,tickNo=0,shown=false,challenge=0,scene=({'2026-12-16':6,'2026-12-17':7,'2026-12-18':8,'2026-12-21':9,'2026-12-22':10,'2026-12-23':11})[song.date]||0,round=0,turn=0,bridge=0,variant=0,viewed=0;
 const intervals=[1,3,7,21];
 function assigned(){
  const now=db.reviewed[today]??={ids:[],grades:{}};
@@ -151,7 +151,7 @@ function chat(){
 function repeat(){
  const seq=[4,3,2,1],mins=seq[round];
  return split(card(title('4 / 3 / 2 + 1분 · 10분','같은 이야기를 더 짧게','첫 세 번은 같은 내용을 말하세요. 마지막 1분은 핵심만 내 말로 정리하세요.')+
- '<label>오늘 이야기할 주제<input data-field="subject" value="'+esc(work().subject||({'2026-12-22':'연락을 기다리며 자꾸 하게 되는 일','2026-12-21':'시간을 놓친 날과 다음에 다르게 할 일','2026-12-17':'진심으로 고마웠던 일과 다음 초대 계획','2026-12-18':'있는 그대로 편하게 대화할 수 있는 사람'})[song.date]||(song.date==='2026-12-16'?'망설이다가 질문을 못 한 순간과 다음에는 하고 싶은 말':'이번 주 일이나 가족에게 생긴 변화'))+'"></label>'+
+ '<label>오늘 이야기할 주제<input data-field="subject" value="'+esc(work().subject||({'2026-12-23':'첫눈 오는 날의 사무실 분위기','2026-12-22':'연락을 기다리며 자꾸 하게 되는 일','2026-12-21':'시간을 놓친 날과 다음에 다르게 할 일','2026-12-17':'진심으로 고마웠던 일과 다음 초대 계획','2026-12-18':'있는 그대로 편하게 대화할 수 있는 사람'})[song.date]||(song.date==='2026-12-16'?'망설이다가 질문을 못 한 순간과 다음에는 하고 싶은 말':'이번 주 일이나 가족에게 생긴 변화'))+'"></label>'+
  actions(...seq.map((n,i)=>btn('round',n+'분',i,i===round?'active':'')))+
  '<div class="pane"><b>'+mins+'분 · '+['사건과 배경, 내 생각까지 자세히','같은 이야기를 예시 한 개로','멈춤을 줄이고 자연스럽게','한 문장으로 요점 짚기'][round]+'</b>'+recorder(today+'-'+song.id+'-round-'+mins,mins*60)+'</div>'+
  (round<3?actions(btn('round','다음 '+seq[round+1]+'분 →',round+1,'primary')):next('week','이번 주 대화 준비'))),
@@ -171,7 +171,7 @@ function weekView(){
  const ids=targets(),g=db.goals[week],plan=db.plans[week]??=[{date:shift(week,2),time:'20:00'},{date:shift(week,5),time:'10:00'}];
  const total=ids.filter(id=>g.used[id]).length;
  const dailyPractice=db.checks['recall'+today]??={};
- const picks=songs.filter(s=>s.date>=week&&s.date<=today).slice(0,5).map(s=>byId[s.id+(['2026-12-21','2026-12-22'].includes(s.date)?'_1':['2026-12-16','2026-12-18'].includes(s.date)?'_2':'_0')]).filter(x=>!ids.includes(x.id));
+ const picks=songs.filter(s=>s.date>=week&&s.date<=today).slice(0,5).map(s=>byId[s.id+(['2026-12-21','2026-12-22','2026-12-23'].includes(s.date)?'_1':['2026-12-16','2026-12-18'].includes(s.date)?'_2':'_0')]).filter(x=>!ids.includes(x.id));
  return split(card(title('실제 대화 · 주 2회','이번 주에 직접 써 볼 표현','이번 주에 저장한 표현을 매일 한 번씩 꺼내 보세요. 실제 대화에서 쓴 것만 체크하세요.')+
  '<div class="row"><b>'+short(week)+' ~ '+short(shift(week,6))+'</b><span class="tag">'+total+'개 사용 · 목표 5개</span></div>'+
  (ids.length?ids.map(id=>{const x=byId[id];return '<div class="pane"><p>'+esc(x.ko)+'</p>'+details('말한 후 확인',en(x.en)+sayBtn(x.en))+'<label class="line"><input type="checkbox" data-field="dailyPractice" data-id="'+id+'" '+(dailyPractice[id]?'checked':'')+'>오늘 혼자 말했어요</label><label class="line"><input type="checkbox" data-field="used" data-id="'+id+'" '+(g.used[id]?'checked':'')+'>실제 대화에서 사용함'+(!g.ids.includes(id)?' · 이월':'')+'</label></div>'}).join(''):'<p class="tip">내 문장 3개를 말하고 첫 표현을 저장해 보세요.</p>')+
